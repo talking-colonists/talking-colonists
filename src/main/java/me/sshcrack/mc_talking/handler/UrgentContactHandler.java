@@ -68,7 +68,7 @@ public class UrgentContactHandler {
             contactCitizens = player.level().getEntitiesOfClass(AbstractEntityCitizen.class, wideAabb);
         }
 
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server == null) return;
         MinecraftUrgentContactAdapter adapter = new MinecraftUrgentContactAdapter(server);
 
@@ -109,7 +109,7 @@ public class UrgentContactHandler {
     }
 
     public static boolean triggerWalkToPlayer(AbstractEntityCitizen citizen, ServerPlayer player) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server == null) return false;
         var result = lifecycle.startWalking(
                 citizen.getUUID(), player.getUUID(), new MinecraftUrgentContactAdapter(server),
@@ -124,7 +124,7 @@ public class UrgentContactHandler {
 
     /** Called only after a normal direct conversation has successfully taken responsibility. */
     public static void onPlayerTakeover(AbstractEntityCitizen citizen, ServerPlayer player) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server == null) return;
         lifecycle.onPlayerTakeover(citizen.getUUID(), player.getUUID(), new MinecraftUrgentContactAdapter(server));
     }

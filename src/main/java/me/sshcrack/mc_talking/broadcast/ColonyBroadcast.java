@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.broadcast;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
 import me.sshcrack.mc_talking.api.memory.MemoryProvenance;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
@@ -109,21 +110,21 @@ public class ColonyBroadcast {
         MemoryProvenance provenance = MemoryProvenance.PLAYER_STATEMENT;
         if (tag.contains(TAG_PROVENANCE)) {
             try {
-                provenance = MemoryProvenance.valueOf(tag.getString(TAG_PROVENANCE));
+                provenance = MemoryProvenance.valueOf(NbtCompat.getString(tag, TAG_PROVENANCE));
             } catch (IllegalArgumentException ignored) {
                 // Unknown value from a newer version: keep the player default.
             }
         }
         return new ColonyBroadcast(
-                tag.getString(TAG_ID),
-                tag.getString(TAG_ORIGINATOR),
-                tag.getString(TAG_MESSAGE),
-                tag.getLong(TAG_CREATED_AT),
-                tag.contains(TAG_SENDER_PLAYER) ? tag.getString(TAG_SENDER_PLAYER) : "Unknown Player",
+                NbtCompat.getString(tag, TAG_ID),
+                NbtCompat.getString(tag, TAG_ORIGINATOR),
+                NbtCompat.getString(tag, TAG_MESSAGE),
+                NbtCompat.getLong(tag, TAG_CREATED_AT),
+                tag.contains(TAG_SENDER_PLAYER) ? NbtCompat.getString(tag, TAG_SENDER_PLAYER) : "Unknown Player",
                 provenance,
-                tag.contains(TAG_SOURCE_LABEL) ? tag.getString(TAG_SOURCE_LABEL) : null,
-                tag.getLong(TAG_EXPIRES_AT),
-                !tag.contains(TAG_ANNOUNCE) || tag.getBoolean(TAG_ANNOUNCE)
+                tag.contains(TAG_SOURCE_LABEL) ? NbtCompat.getString(tag, TAG_SOURCE_LABEL) : null,
+                NbtCompat.getLong(tag, TAG_EXPIRES_AT),
+                !tag.contains(TAG_ANNOUNCE) || NbtCompat.getBoolean(tag, TAG_ANNOUNCE)
         );
     }
 }

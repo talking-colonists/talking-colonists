@@ -2,7 +2,11 @@ package me.sshcrack.mc_talking.manager.prompt;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+/*? if >=26 {*/
+/*import net.minecraft.world.entity.ai.attributes.Attributes;
+*//*?} else {*/
 import net.minecraft.world.item.ArmorItem;
+/*?}*/
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,8 +43,8 @@ public final class PlayerStateViews {
                 ItemStack itemStack = speakingTo.getItemBySlot(slot);
                 if (itemStack.isEmpty())
                     continue;
-                if (itemStack.getItem() instanceof ArmorItem armor) {
-                    float toughness = armor.getToughness();
+                float toughness = armorToughness(itemStack, slot);
+                if (toughness >= 0) {
                     if (toughness > bestToughness) {
                         bestToughness = toughness;
                         bestArmorName = itemStack.getDisplayName().getString();
@@ -55,5 +59,20 @@ public final class PlayerStateViews {
             ps.append(", no armor");
         }
         return ps.toString();
+    }
+
+    /** The toughness of a worn armor piece, or -1 if the item is not armor. */
+    private static float armorToughness(ItemStack stack, EquipmentSlot slot) {
+        /*? if >=26 {*/
+        /*boolean[] armor = {false};
+        double[] toughness = {0};
+        stack.forEachModifier(slot, (attribute, modifier) -> {
+            if (attribute.is(Attributes.ARMOR)) armor[0] = true;
+            else if (attribute.is(Attributes.ARMOR_TOUGHNESS)) toughness[0] += modifier.amount();
+        });
+        return armor[0] ? (float) toughness[0] : -1;
+        *//*?} else {*/
+        return stack.getItem() instanceof ArmorItem armor ? armor.getToughness() : -1;
+        /*?}*/
     }
 }

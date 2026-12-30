@@ -11,10 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public class MumblingTriggerDevice extends Item {
-    public MumblingTriggerDevice() {
-        super(new Properties()
-                .stacksTo(1)
-                .setNoRepair());
+    public MumblingTriggerDevice(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override

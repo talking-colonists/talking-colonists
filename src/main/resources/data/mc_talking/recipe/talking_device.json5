@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    /*? if >=26 {*/
+    /*"minecraft:redstone_torch",
+    "minecraft:writable_book"
+    *//*?} else {*/
+    {
+      "item": "minecraft:redstone_torch"
+    },
+    {
+      "item": "minecraft:writable_book"
+    }
+    /*?}*/
+  ],
+  "result": {
+    "id": "mc_talking:talking_device",
+    "count": 1
+  }
+}

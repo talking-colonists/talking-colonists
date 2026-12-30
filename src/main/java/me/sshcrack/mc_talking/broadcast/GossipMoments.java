@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.broadcast;
 
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import me.sshcrack.mc_talking.ConversationManager;
 import me.sshcrack.mc_talking.config.McTalkingConfig;
@@ -101,7 +102,7 @@ public final class GossipMoments {
         Component subtitle = subtitle(kind, teller.getDisplayName().getString(), listener.getDisplayName().getString(),
                 source).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         for (ServerPlayer player : playersNear(level, teller, listener, SUBTITLE_RANGE)) {
-            player.displayClientMessage(subtitle, true);
+            PlayerCompat.showActionBar(player, subtitle);
         }
         SpeechTimeline.mark("gossip (" + kind.name().toLowerCase() + "): " + teller.getDisplayName().getString()
                 + " -> " + listener.getDisplayName().getString());

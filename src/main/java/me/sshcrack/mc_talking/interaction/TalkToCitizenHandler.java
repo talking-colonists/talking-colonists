@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.interaction;
 
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.core.entity.visitor.VisitorCitizen;
 import me.sshcrack.mc_talking.api.conversation.ConversationKind;
@@ -62,7 +63,7 @@ public final class TalkToCitizenHandler {
             }
             case END_CONVERSATION -> {
                 ConversationManager.endConversation(player.getUUID(), false);
-                player.displayClientMessage(Component.translatable("mc_talking.conversation_ended"), true);
+                PlayerCompat.showActionBar(player, Component.translatable("mc_talking.conversation_ended"));
             }
             case TOO_FAR -> player.sendSystemMessage(
                     Component.translatable("mc_talking.talk_gesture.target_too_far").withStyle(ChatFormatting.YELLOW));

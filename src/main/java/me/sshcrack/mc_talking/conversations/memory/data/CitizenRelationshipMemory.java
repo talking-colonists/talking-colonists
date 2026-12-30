@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.conversations.memory.data;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
 import me.sshcrack.mc_talking.api.memory.CitizenRelationshipDimension;
 import net.minecraft.nbt.CompoundTag;
 
@@ -20,9 +21,9 @@ public class CitizenRelationshipMemory {
     }
 
     public CitizenRelationshipMemory(CompoundTag tag) {
-        this.targetUUID = UUID.fromString(tag.getString(TAG_TARGET_UUID));
-        this.type = CitizenRelationshipDimension.valueOf(tag.getString(TAG_TYPE));
-        this.change = tag.getFloat(TAG_CHANGE);
+        this.targetUUID = UUID.fromString(NbtCompat.getString(tag, TAG_TARGET_UUID));
+        this.type = CitizenRelationshipDimension.valueOf(NbtCompat.getString(tag, TAG_TYPE));
+        this.change = NbtCompat.getFloat(tag, TAG_CHANGE);
     }
 
     public UUID getTargetUUID() {

@@ -11,7 +11,6 @@ import me.sshcrack.mc_talking.duck.ColonyEventDataProvider;
 import me.sshcrack.mc_talking.internal.registration.RegistrationRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,16 +68,16 @@ public final class ColonyEventBuffer {
         @Nullable
         public static ColonyEvent deserialize(CompoundTag tag) {
             try {
-                EventType type = EventType.valueOf(tag.getString("type"));
-                String namespace = tag.contains("addonNamespace") ? tag.getString("addonNamespace") : null;
-                String key = tag.contains("addonKey") ? tag.getString("addonKey") : null;
+                EventType type = EventType.valueOf(NbtCompat.getString(tag, "type"));
+                String namespace = tag.contains("addonNamespace") ? NbtCompat.getString(tag, "addonNamespace") : null;
+                String key = tag.contains("addonKey") ? NbtCompat.getString(tag, "addonKey") : null;
                 if (type == EventType.ADDON && (namespace == null || key == null)) {
                     McTalking.LOGGER.warn("Skipping corrupt addon colony event without namespace/key");
                     return null;
                 }
-                return new ColonyEvent(type, tag.getString("description"), tag.getLong("timestampTicks"), namespace, key);
+                return new ColonyEvent(type, NbtCompat.getString(tag, "description"), NbtCompat.getLong(tag, "timestampTicks"), namespace, key);
             } catch (IllegalArgumentException e) {
-                McTalking.LOGGER.warn("Skipping corrupt colony event: unknown type '{}'", tag.getString("type"));
+                McTalking.LOGGER.warn("Skipping corrupt colony event: unknown type '{}'", NbtCompat.getString(tag, "type"));
                 return null;
             }
         }

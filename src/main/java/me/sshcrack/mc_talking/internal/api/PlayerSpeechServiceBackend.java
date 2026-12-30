@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.internal.api;
 
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import de.maxhenkel.voicechat.api.opus.OpusDecoder;
 import me.sshcrack.mc_talking.api.service.PlayerSpeechService;
 import me.sshcrack.mc_talking.api.speech.PlayerSpeechCapture;
@@ -62,7 +63,7 @@ public final class PlayerSpeechServiceBackend implements PlayerSpeechService {
     @Override
     public @NotNull CompletableFuture<SpeechCaptureResult> capture(@NotNull ServerPlayer player, @NotNull Duration maxDuration) {
         Objects.requireNonNull(player, "player");
-        server = player.getServer();
+        server = player.level().getServer();
         Duration listening = maxDuration.compareTo(PlayerSpeechCapture.MAX_DURATION) > 0 ? PlayerSpeechCapture.MAX_DURATION : maxDuration;
         if (!RUNTIME.isCapturing(player.getUUID())) DEADLINES.put(player.getUUID(), System.nanoTime() + listening.toNanos());
         CompletableFuture<SpeechCaptureResult> result = RUNTIME.start(player.getUUID(), maxDuration);
@@ -166,13 +167,13 @@ public final class PlayerSpeechServiceBackend implements PlayerSpeechService {
             DEADLINES.remove(player);
             ScheduledFuture<?> refresh = INDICATOR_REFRESH.remove(player);
             if (refresh != null) refresh.cancel(false);
-            onServerThread(player, target -> target.displayClientMessage(Component.empty(), true));
+            onServerThread(player, target -> PlayerCompat.showActionBar(target, Component.empty()));
         }
 
         /** Redrawn every second, so a countdown ticks and the text never fades while it is current. */
         private static void show(UUID player, Supplier<Component> message) {
             ScheduledFuture<?> previous = INDICATOR_REFRESH.put(player, SCHEDULER.scheduleAtFixedRate(
-                    () -> onServerThread(player, target -> target.displayClientMessage(message.get(), true)),
+                    () -> onServerThread(player, target -> PlayerCompat.showActionBar(target, message.get())),
                     0, 1, TimeUnit.SECONDS));
             if (previous != null) previous.cancel(false);
         }

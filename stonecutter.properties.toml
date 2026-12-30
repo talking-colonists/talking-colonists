@@ -41,3 +41,18 @@ deps.minecolonies_version="1.1.1305-1.21.1-snapshot"
 deps.structurize_version="1.0.823-1.21.1-snapshot"
 deps.blockui_version="1.0.211-1.21.1-snapshot"
 deps.domum_version="1.0.233-snapshot"
+
+# MineColonies has no official 26.3 build. These are the versions of the ZP5 port
+# (github.com/zoom-packers/minecolonies and its BlockUI, Structurize and Domum Ornamentum forks).
+[neoforge."26.3"]
+deps.minecraft = "26.3"
+deps.neoforge = "26.3.0.89"
+deps.minecolonies_version="26.3-zp5.2"
+deps.structurize_version="26.3-zp5.1"
+deps.blockui_version="26.3-zp5.1"
+deps.domum_version="26.3-zp5.2"
+deps.multipiston_version="26.3-zp5.1"
+deps.voice_chat_version="2.6.28+26.3"
+deps.yacl_mod_version="3.9.7"
+# Remove once a 26.3 mc_talking-api is published and api_baseline_version points at it.
+deps.api_baseline_minecraft="1.21.1"

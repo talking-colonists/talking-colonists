@@ -30,13 +30,15 @@ import me.sshcrack.mc_talking.conversations.construction.ConstructionPrompts;
 import me.sshcrack.mc_talking.conversations.construction.ConstructionSite;
 import me.sshcrack.mc_talking.duck.CitizenDataMemoryExtended;
 import net.minecraft.core.BlockPos;
+/*? if <26 {*/
 import net.minecraft.gametest.framework.GameTest;
+/*?}*/
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-/*? if neoforge {*/
+/*? if neoforge && <26 {*/
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 /*?}*/
@@ -57,8 +59,10 @@ import java.util.Objects;
  * <p>Every test uses its own batch so its colony is created and deleted before the next test's
  * colony exists (MineColonies resolves buildings by colony claim, which must not overlap).</p>
  */
+/*? if <26 {*/
 @GameTestHolder(McTalking.MODID)
 @PrefixGameTestTemplate(false)
+/*?}*/
 public final class TalkingColonistsGameTests {
     /** 9x4x9 stone floor; test-only resource in {@code src/gameTest/resources}. */
     private static final String FLOOR = "empty_floor";

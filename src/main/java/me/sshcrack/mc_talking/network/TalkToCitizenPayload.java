@@ -22,8 +22,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
+/*?}*/
+/*? if >=26 {*/
+/*import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+*//*?}*/
+/*? if neoforge && <26 {*/
+import net.neoforged.neoforge.network.PacketDistributor;
 /*?}*/
 
 /**
@@ -87,7 +92,11 @@ public record TalkToCitizenPayload(int citizenEntityId) /*? if neoforge {*/ impl
     }
 
     public static void send(int citizenEntityId) {
+        /*? if >=26 {*/
+        /*ClientPacketDistributor.sendToServer(new TalkToCitizenPayload(citizenEntityId));
+        *//*?} else {*/
         PacketDistributor.sendToServer(new TalkToCitizenPayload(citizenEntityId));
+        /*?}*/
     }
     /*?}*/
 

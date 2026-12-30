@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.commands;
 
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import me.sshcrack.mc_talking.ConversationManager;
@@ -16,7 +17,7 @@ public class McTalkingDebugCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var root = Commands.literal("talking_colonists")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> PlayerCompat.isGameMaster(source))
                 .executes(McTalkingDebugCommand::overview);
 
         DebugStatusCommand.addTo(root);

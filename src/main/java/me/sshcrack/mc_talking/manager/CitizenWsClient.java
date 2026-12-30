@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.manager;
 
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import me.sshcrack.mc_talking.manager.tools.EndConversationAction;
 import com.google.gson.JsonObject;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
@@ -401,14 +402,14 @@ public class CitizenWsClient extends GeminiWsClient {
     @Override
     protected void onQuotaExceededEvent(String message) {
         ServerPlayer player = this.player;
-        MinecraftServer server = player == null ? null : player.getServer();
+        MinecraftServer server = player == null ? null : player.level().getServer();
         if (player != null && server != null) {
             server.execute(() -> {
                 presentationFailure(AiStatus.QUOTA_EXCEEDED);
                 if (QuotaPlayerMessageThrottle.shouldNotify(player.getUUID())) {
-                    player.displayClientMessage(Component.translatable("mc_talking.quota_exceeded_actionbar"), true);
+                    PlayerCompat.showActionBar(player, Component.translatable("mc_talking.quota_exceeded_actionbar"));
                 }
-                if (player.hasPermissions(4) && McTalkingConfig.INSTANCE.instance().sendErrorsToPlayers)
+                if (PlayerCompat.isServerOwner(player) && McTalkingConfig.INSTANCE.instance().sendErrorsToPlayers)
                     player.sendSystemMessage(Component.literal(message));
             });
         } else {
@@ -419,12 +420,12 @@ public class CitizenWsClient extends GeminiWsClient {
     @Override
     protected void onErrorEvent(Exception ex) {
         ServerPlayer player = this.player;
-        MinecraftServer server = player == null ? null : player.getServer();
+        MinecraftServer server = player == null ? null : player.level().getServer();
         if (player != null && server != null) {
             server.execute(() -> {
                 presentationFailure(AiStatus.ERROR);
                 McTalking.LOGGER.error("CitizenWsClient error for {}", getEntity().getCitizenData() == null ? getEntity().getUUID() : getEntity().getCitizenData().getName(), ex);
-                if (player.hasPermissions(4) && McTalkingConfig.INSTANCE.instance().sendErrorsToPlayers)
+                if (PlayerCompat.isServerOwner(player) && McTalkingConfig.INSTANCE.instance().sendErrorsToPlayers)
                     player.sendSystemMessage(Component.translatable("mc_talking.error.gemini_ws_client", ex.getMessage()));
             });
         } else {
@@ -456,7 +457,7 @@ public class CitizenWsClient extends GeminiWsClient {
         var data = entity.getCitizenData();
         if (data == null) return;
 
-        var server = closingPlayer.getServer();
+        var server = closingPlayer.level().getServer();
         if (server == null) return;
 
         String transcript = sessionTranscript.toString();

@@ -41,7 +41,10 @@ public class GetInventoryAction extends GeneralFunctionAction {
             /*ResourceLocation registryName = ForgeRegistries.ITEMS.getKey(stack.getItem());
             itemObj.addProperty("registry_id", registryName != null ? registryName.toString() : "unknown");
             *//*?}*/
-            /*? if neoforge {*/
+            /*? if >=26 {*/
+            /*itemObj.addProperty("registry_id", stack.typeHolder().getRegisteredName());
+            *//*?}*/
+            /*? if neoforge && <26 {*/
             itemObj.addProperty("registry_id", stack.getItemHolder().getRegisteredName());
             /*?}*/
             itemObj.addProperty("name", stack.getDisplayName().getString());

@@ -34,7 +34,7 @@ public class DebugEventsCommand {
                 source.sendFailure(Component.translatable("mc_talking.debug.no_colony_specified"));
                 return 0;
             }
-            IColony colony = IColonyManager.getInstance().getIColonyByOwner(player.serverLevel(), player.getUUID());
+            IColony colony = IColonyManager.getInstance().getIColonyByOwner(player.level(), player.getUUID());
             if (colony == null) {
                 colony = IColonyManager.getInstance().getColonyByPosFromWorld(player.level(), player.blockPosition());
             }

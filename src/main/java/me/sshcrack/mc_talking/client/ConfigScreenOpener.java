@@ -29,7 +29,11 @@ public final class ConfigScreenOpener {
      */
     public static void open() {
         Minecraft minecraft = Minecraft.getInstance();
+        /*? if >=26 {*/
+        /*minecraft.execute(() -> minecraft.gui.setScreen(screen(null)));
+        *//*?} else {*/
         minecraft.execute(() -> minecraft.setScreen(screen(null)));
+        /*?}*/
     }
 
     /**

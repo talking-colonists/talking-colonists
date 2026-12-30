@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking;
 
+import me.sshcrack.mc_talking.item.TalkingDeviceModel;
 import me.sshcrack.mc_talking.broadcast.GossipMoments;
 import me.sshcrack.mc_talking.conversations.memory.ProgressMemories;
 import me.sshcrack.mc_talking.conversations.complaints.Complaints;
@@ -23,7 +24,6 @@ import me.sshcrack.mc_talking.onboarding.MissingApiKeyLogger;
 import me.sshcrack.mc_talking.onboarding.Introductions;
 import me.sshcrack.mc_talking.interaction.TalkToCitizenHandler;
 import me.sshcrack.mc_talking.rumor.RumorMillService;
-import me.sshcrack.mc_talking.item.CitizenTalkingDevice;
 import me.sshcrack.mc_talking.pregen.DeliveryInteractionManager;
 import me.sshcrack.mc_talking.pregen.HeatmapTracker;
 import me.sshcrack.mc_talking.pregen.PlayerHeatmapTracker;
@@ -34,7 +34,6 @@ import me.sshcrack.mc_talking.util.CitizenHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.HashSet;
 import java.util.List;
@@ -43,8 +42,6 @@ import java.util.UUID;
 
 
 /*? if neoforge {*/
-import net.minecraft.world.item.component.CustomModelData;
-import net.minecraft.core.component.DataComponents;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
@@ -58,8 +55,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 /*?}*/
 /*? if forge {*/
-/*import net.minecraft.nbt.CompoundTag;
-import net.minecraftforge.api.distmarker.Dist;
+/*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -154,18 +150,7 @@ public class ServerEventHandler {
             return;
         }
 
-        for (ItemStack item : player.getInventory().items) {
-            if (item.getItem() instanceof CitizenTalkingDevice) {
-                /*? if forge {*/
-				/*CompoundTag tag = item.getOrCreateTag();
-				tag.putInt("CustomModelData", 0);
-
-				*//*?}*/
-                /*? if neoforge {*/
-                item.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(0));
-                /*?}*/
-            }
-        }
+        TalkingDeviceModel.deactivateAll(player.getInventory());
     }
 
     @SubscribeEvent
@@ -173,7 +158,7 @@ public class ServerEventHandler {
         if (event.getEntity() instanceof ServerPlayer player) {
             ConversationManager.endConversationForDisconnect(player.getUUID());
 
-            MinecraftServer server = player.getServer();
+            MinecraftServer server = player.level().getServer();
             UrgentContactHandler.onPlayerLeave(player.getUUID(), server);
             CasualGreetingHandler.onPlayerLeave(player.getUUID());
             PlayerHeatmapTracker.removePlayer(player.getUUID());

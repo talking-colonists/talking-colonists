@@ -7,9 +7,20 @@ import me.sshcrack.mc_talking.McTalkingClient;
 import me.sshcrack.mc_talking.config.McTalkingConfig;
 import me.sshcrack.mc_talking.network.AiStatus;
 import net.minecraft.client.Minecraft;
+/*? if >=26 {*/
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*//*?} else {*/
 import net.minecraft.client.gui.GuiGraphics;
+/*?}*/
+/*? if >=26 {*/
+/*import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.LightCoordsUtil;
+*//*?} else {*/
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+/*?}*/
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.EntityHitResult;
 import org.joml.Matrix4f;
@@ -24,8 +35,13 @@ public final class ConversationPresentation {
 
     private ConversationPresentation() {}
 
+    /*? if >=26 {*/
+    /*public static void renderBubble(AbstractCivilianEntity citizen, PoseStack pose,
+                                    SubmitNodeCollector collector, float partialTick) {
+    *//*?} else {*/
     public static void renderBubble(AbstractCivilianEntity citizen, PoseStack pose,
                                     MultiBufferSource buffers, float partialTick) {
+    /*?}*/
         Minecraft mc = Minecraft.getInstance();
         var config = McTalkingConfig.INSTANCE.instance();
         AiStatus status = McTalkingClient.getAiStatus(citizen.getUUID());
@@ -34,7 +50,11 @@ public final class ConversationPresentation {
         pose.pushPose();
         // Above the head, offset to the side of MineColonies' own request/status icon.
         pose.translate(0, citizen.getBbHeight() + 0.65, 0);
+        /*? if >=26 {*/
+        /*pose.rotate(mc.gameRenderer.mainCamera().rotation());
+        *//*?} else {*/
         pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+        /*?}*/
         /*? if neoforge {*/
         pose.scale(0.025F, -0.025F, 0.025F);
         /*?} else {*/
@@ -43,23 +63,51 @@ public final class ConversationPresentation {
         pose.scale(-0.025F, -0.025F, -0.025F);
         *//*?}*/
         pose.translate(14, -10, 0);
-        Matrix4f matrix = pose.last().pose();
-        VertexConsumer vertices = buffers.getBuffer(RenderType.debugQuads());
-        int[] layer = {0};
-        pixels((x1, y1, x2, y2, color) -> quad(vertices, matrix, x1, y1, x2, y2,
-                layer[0]++ * 0.002F, color), status, time);
+        /*? if >=26 {*/
+        /*// debugQuads no longer writes depth and sorts its quads, which would hide parts of the symbol.
+        collector.submitCustomGeometry(pose, RenderTypes.entityCutout(CitizenMouthLayer.WHITE),
+                (last, vertices) -> bubble(vertices, last.pose(), status, time));
+        *//*?} else {*/
+        bubble(buffers.getBuffer(RenderType.debugQuads()), pose.last().pose(), status, time);
+        /*?}*/
         pose.popPose();
     }
 
+    private static void bubble(VertexConsumer vertices, Matrix4f matrix, AiStatus status, float time) {
+        int[] layer = {0};
+        pixels((x1, y1, x2, y2, color) -> quad(vertices, matrix, x1, y1, x2, y2,
+                layer[0]++ * 0.002F, color), status, time);
+    }
+
+    private static boolean hudHidden(Minecraft mc) {
+        /*? if >=26 {*/
+        /*return mc.gui.hud.isHidden();
+        *//*?} else {*/
+        return mc.options.hideGui;
+        /*?}*/
+    }
+
+    private static boolean screenOpen(Minecraft mc) {
+        /*? if >=26 {*/
+        /*return mc.gui.screen() != null;
+        *//*?} else {*/
+        return mc.screen != null;
+        /*?}*/
+    }
+
     private static boolean visible(Minecraft mc, AbstractCivilianEntity citizen) {
-        return mc.player != null && !mc.options.hideGui && citizen.isAlive() && !citizen.isSleeping()
+        return mc.player != null && !hudHidden(mc) && citizen.isAlive() && !citizen.isSleeping()
                 && !citizen.isInvisibleTo(mc.player) && mc.player.distanceToSqr(citizen) <= RANGE_SQUARED
                 && mc.player.hasLineOfSight(citizen);
     }
 
+    /*? if >=26 {*/
+    /*public static void renderFocusHint(GuiGraphicsExtractor graphics) {
+    *//*?} else {*/
     public static void renderFocusHint(GuiGraphics graphics) {
+    /*?}*/
         Minecraft mc = Minecraft.getInstance();
-        if (!McTalkingConfig.INSTANCE.instance().showConversationHint || mc.screen != null
+        if (!McTalkingConfig.INSTANCE.instance().showConversationHint || screenOpen(mc)
                 || !(mc.hitResult instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof AbstractCivilianEntity citizen) || !visible(mc, citizen)) return;
         AiStatus status = McTalkingClient.getAiStatus(citizen.getUUID());
@@ -93,7 +141,11 @@ public final class ConversationPresentation {
         pixels((x1, y1, x2, y2, color) -> graphics.fill(x + 12 + x1, y + 5 + y1,
                 x + 12 + x2, y + 5 + y2, color), status, time);
         for (int i = 0; i < lines.size(); i++) {
+            /*? if >=26 {*/
+            /*graphics.text(mc.font, lines.get(i), x + textInset, y + 7 + i * 10, PAPER, false);
+            *//*?} else {*/
             graphics.drawString(mc.font, lines.get(i), x + textInset, y + 7 + i * 10, PAPER, false);
+            /*?}*/
         }
     }
 
@@ -182,9 +234,15 @@ public final class ConversationPresentation {
     }
 
     private static void vertex(VertexConsumer vertices, Matrix4f matrix, int x, int y, float z, int color) {
-        /*? if neoforge {*/
+        /*? if >=26 {*/
+        /*// Lit from above at full brightness, so the colors stay as they are.
+        vertices.addVertex(matrix, x, y, z).setColor(color).setUv(0.5F, 0.5F)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
+        *//*?}*/
+        /*? if neoforge && <26 {*/
         vertices.addVertex(matrix, x, y, z).setColor(color);
-        /*?} else {*/
+        /*?}*/
+        /*? if forge {*/
         /*vertices.vertex(matrix, x, y, z).color(color).endVertex();
         *//*?}*/
     }

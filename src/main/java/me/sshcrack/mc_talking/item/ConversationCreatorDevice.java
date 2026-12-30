@@ -7,7 +7,11 @@ import me.sshcrack.mc_talking.util.AiStatusHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+/*? if >=26 {*/
+/*import net.minecraft.world.InteractionResult;
+*//*?} else {*/
 import net.minecraft.world.InteractionResultHolder;
+/*?}*/
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -23,10 +27,8 @@ import java.util.Set;
 import me.sshcrack.mc_talking.config.McTalkingConfig;
 
 public class ConversationCreatorDevice extends Item {
-    public ConversationCreatorDevice() {
-        super(new Properties()
-                .stacksTo(1)
-                .setNoRepair());
+    public ConversationCreatorDevice(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     private final Set<AbstractEntityCitizen> conversationParticipants = new HashSet<>();
@@ -54,20 +56,32 @@ public class ConversationCreatorDevice extends Item {
         return true;
     }
 
+    /*? if >=26 {*/
+    /*@NotNull
+    @Override
+    public InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand) {
+        startConversation(level, player);
+        return InteractionResult.PASS;
+    }
+    *//*?} else {*/
     @NotNull
     @Override
     public InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand) {
-        if (level.isClientSide()) {
-            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
-        }
+        startConversation(level, player);
+        return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+    }
+    /*?}*/
+
+    private void startConversation(Level level, Player player) {
+        if (level.isClientSide()) return;
 
         if (!McTalkingConfig.INSTANCE.instance().enableCitizenToCitizenConversation) {
             player.sendSystemMessage(Component.translatable("mc_talking.conversation_creator.c2c_disabled").withStyle(ChatFormatting.RED));
-            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+            return;
         }
 
         List<AbstractEntityCitizen> participants = new ArrayList<>(conversationParticipants);
-        var conversation = new CitizenConversation(player.getServer(), participants);
+        var conversation = new CitizenConversation(player.level().getServer(), participants);
         conversation.performConversation();
 
         player.sendSystemMessage(Component.translatable("mc_talking.conversation_creator.started_conversation", participants.size()).withStyle(ChatFormatting.GREEN));
@@ -82,6 +96,5 @@ public class ConversationCreatorDevice extends Item {
                 AiStatusHelper.setAiStatusSynced(participant, newStatus);
             }
         });
-        return InteractionResultHolder.pass(player.getItemInHand(usedHand));
     }
 }

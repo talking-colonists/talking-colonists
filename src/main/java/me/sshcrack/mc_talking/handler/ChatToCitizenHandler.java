@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.handler;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import me.sshcrack.mc_talking.ConversationManager;
 import me.sshcrack.mc_talking.api.conversation.ConversationKind;
@@ -59,17 +60,17 @@ public final class ChatToCitizenHandler {
     }
 
     public static boolean isAllChatOn(ServerPlayer player) {
-        return persisted(player).getBoolean(ALL_CHAT_KEY);
+        return NbtCompat.getBoolean(persisted(player), ALL_CHAT_KEY);
     }
 
     public static void setAllChat(ServerPlayer player, boolean on) {
         CompoundTag data = player.getPersistentData();
-        CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag persisted = NbtCompat.getCompound(data, Player.PERSISTED_NBT_TAG);
         persisted.putBoolean(ALL_CHAT_KEY, on);
         data.put(Player.PERSISTED_NBT_TAG, persisted);
     }
 
     private static CompoundTag persisted(ServerPlayer player) {
-        return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        return NbtCompat.getCompound(player.getPersistentData(), Player.PERSISTED_NBT_TAG);
     }
 }

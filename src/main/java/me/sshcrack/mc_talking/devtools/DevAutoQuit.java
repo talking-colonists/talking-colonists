@@ -4,6 +4,7 @@
 import me.sshcrack.mc_talking.McTalking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 /^? if neoforge {^/
@@ -56,6 +57,14 @@ public class DevAutoQuit {
         return "true".equals(System.getProperty("mc_talking.autoQuit"));
     }
 
+    private static Screen screen(Minecraft mc) {
+        /^? if >=26 {^/
+        /^return mc.gui.screen();
+        ^//^?} else {^/
+        return mc.screen;
+        /^?}^/
+    }
+
     private static void tick() {
         if (quitting || !isEnabled()) return;
 
@@ -89,30 +98,38 @@ public class DevAutoQuit {
 
         ticksInWorld = 0;
 
-        if (mc.screen instanceof AccessibilityOnboardingScreen onboardingScreen) {
+        if (screen(mc) instanceof AccessibilityOnboardingScreen onboardingScreen) {
             McTalking.LOGGER.info("MC_TALKING_AUTOQUIT_ONBOARDING: continuing to title screen");
             onboardingScreen.onClose();
             return;
         }
 
-        if (!worldCreationRequested && mc.screen instanceof TitleScreen titleScreen) {
+        if (!worldCreationRequested && screen(mc) instanceof TitleScreen titleScreen) {
             worldCreationRequested = true;
             McTalking.LOGGER.info("MC_TALKING_AUTOQUIT_CREATE_WORLD: opening vanilla create-world screen");
+            /^? if >=26 {^/
+            /^CreateWorldScreen.openFresh(mc, () -> mc.gui.setScreen(titleScreen));
+            ^//^?} else {^/
             CreateWorldScreen.openFresh(mc, titleScreen);
+            /^?}^/
             return;
         }
 
-        if (worldCreationRequested && !worldCreationConfirmed && mc.screen instanceof CreateWorldScreen createWorldScreen) {
+        if (worldCreationRequested && !worldCreationConfirmed && screen(mc) instanceof CreateWorldScreen createWorldScreen) {
             worldCreationConfirmed = true;
             createWorldScreen.getUiState().setName("MC_Talking_Smoke");
             McTalking.LOGGER.info("MC_TALKING_AUTOQUIT_CREATE_WORLD: creating MC_Talking_Smoke");
+            /^? if >=26 {^/
+            /^createWorldScreen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+            ^//^?} else {^/
             createWorldScreen.keyPressed(ENTER_KEY, 0, 0);
+            /^?}^/
             return;
         }
 
         if (ticksSinceStart >= STARTUP_TIMEOUT_TICKS) {
             quitting = true;
-            String screen = mc.screen == null ? "none" : mc.screen.getClass().getName();
+            String screen = screen(mc) == null ? "none" : screen(mc).getClass().getName();
             McTalking.LOGGER.error("MC_TALKING_AUTOQUIT_FAILURE: client never entered a world (screen={})", screen);
             mc.execute(mc::stop);
         }

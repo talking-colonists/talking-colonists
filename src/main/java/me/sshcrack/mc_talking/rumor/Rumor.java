@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.rumor;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
 import net.minecraft.nbt.CompoundTag;
 
 public class Rumor {
@@ -31,9 +32,9 @@ public class Rumor {
 
     public static Rumor deserialize(CompoundTag tag) {
         return new Rumor(
-            tag.getString(TAG_ID),
-            tag.getString(TAG_ORIGINATOR),
-            tag.getString(TAG_CONTENT)
+            NbtCompat.getString(tag, TAG_ID),
+            NbtCompat.getString(tag, TAG_ORIGINATOR),
+            NbtCompat.getString(tag, TAG_CONTENT)
         );
     }
 }

@@ -22,6 +22,7 @@ GEMINI_COMPAT_RANGE="[$GEMINI_VERSION,$((GEMINI_MAJOR + 1)).0.0)"
 variants=(
   "1.21.1 neoforge"
   "1.20.1 forge"
+  "26.3 neoforge"
 )
 
 missing=0

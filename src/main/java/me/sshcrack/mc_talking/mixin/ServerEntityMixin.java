@@ -21,9 +21,16 @@ public class ServerEntityMixin {
     @Shadow
     private int tickCount;
 
+    /*? if >=26 {*/
+    /*@Shadow
+    @Final
+    @SuppressWarnings("NullAway.Init")
+    private net.minecraft.world.entity.UpdateInterval updateInterval;
+    *//*?} else {*/
     @Shadow
     @Final
     private int updateInterval;
+    /*?}*/
 
     @Shadow
     @Final
@@ -64,13 +71,22 @@ public class ServerEntityMixin {
         *//*?}*/
     }
 
+    @Unique
+    private boolean mc_talking$isUpdateTick() {
+        /*? if >=26 {*/
+        /*return this.updateInterval.test(this.tickCount);
+        *//*?} else {*/
+        return this.tickCount % this.updateInterval == 0;
+        /*?}*/
+    }
+
     @Inject(method = "sendChanges", at = @At("HEAD"))
     private void mc_talking$sendAiStatusUpdates(CallbackInfo ci) {
         if (!(entity instanceof AbstractEntityCitizen citizen)) {
             return;
         }
 
-        if (this.tickCount % this.updateInterval != 0) {
+        if (!mc_talking$isUpdateTick()) {
             return;
         }
 

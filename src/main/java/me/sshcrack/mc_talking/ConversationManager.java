@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking;
 
+import me.sshcrack.mc_talking.item.TalkingDeviceModel;
 import me.sshcrack.mc_talking.internal.session.AddressCooldowns;
 import me.sshcrack.mc_talking.api.conversation.ConversationUtteranceEvent;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
@@ -28,7 +29,6 @@ import me.sshcrack.mc_talking.api.conversation.ConversationKind;
 import me.sshcrack.mc_talking.config.McTalkingConfig;
 import me.sshcrack.mc_talking.conversations.complaints.Complaints;
 import me.sshcrack.mc_talking.config.QuotaTracker;
-import me.sshcrack.mc_talking.item.CitizenTalkingDevice;
 import me.sshcrack.mc_talking.manager.CitizenWsClient;
 import me.sshcrack.mc_talking.manager.GeminiWsClient;
 import me.sshcrack.mc_talking.manager.audio.CitizenEntityAudioProvider;
@@ -38,7 +38,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -54,14 +53,6 @@ import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-
-/*? if neoforge {*/
-import net.minecraft.world.item.component.CustomModelData;
-import net.minecraft.core.component.DataComponents;
-/*? }*/
-/*? if forge {*/
-/*import net.minecraft.nbt.CompoundTag;
- *//*? }*/
 
 /**
  * Manages conversations between players and citizens, including tracking
@@ -615,17 +606,7 @@ public class ConversationManager {
             ServerPlayer player = server.getPlayerList().getPlayer(playerId);
             if (player == null) return;
 
-            for (ItemStack item : player.getInventory().items) {
-                if (item.getItem() instanceof CitizenTalkingDevice) {
-                    /*? if forge {*/
-                    /*CompoundTag tag = item.getOrCreateTag();
-                    tag.putInt("CustomModelData", 0);
-                    *//*?}*/
-                    /*? if neoforge {*/
-                    item.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(0));
-                    /*?}*/
-                }
-            }
+            TalkingDeviceModel.deactivateAll(player.getInventory());
             if (sendMessage) {
                 player.sendSystemMessage(Component.translatable("mc_talking.too_far")
                         .withStyle(ChatFormatting.YELLOW));

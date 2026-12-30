@@ -52,10 +52,10 @@ jobs:
         run: ./gradlew buildAndCollect --no-daemon --max-workers=1
 
       - name: Run both loader test suites
-        run: ./gradlew :1.21.1-neoforge:test :1.20.1-forge:test --no-daemon --max-workers=1
+        run: ./gradlew :1.21.1-neoforge:test :1.20.1-forge:test :26.3-neoforge:test --no-daemon --max-workers=1
 
       - name: Check public API compatibility
-        run: ./gradlew :1.21.1-neoforge:checkApiCompatibility :1.20.1-forge:checkApiCompatibility --no-daemon --max-workers=1
+        run: ./gradlew :1.21.1-neoforge:checkApiCompatibility :1.20.1-forge:checkApiCompatibility :26.3-neoforge:checkApiCompatibility --no-daemon --max-workers=1
 
       - name: Upload test reports
         if: always()
@@ -120,7 +120,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: [ 1.21.1-neoforge, 1.20.1-forge ]
+        version: [ 1.21.1-neoforge, 1.20.1-forge, 26.3-neoforge ]
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
       CLIENT_SMOKE_TIMEOUT_SECONDS: '600'
@@ -141,7 +141,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Install headless graphics runtime
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libasound2t64
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libegl1 libasound2t64
 
       - name: Launch client and verify a real citizen conversation
         run: xvfb-run -a bash scripts/test-client-smoke.sh "${{ matrix.version }}"
@@ -175,8 +175,8 @@ jobs:
 
       # Headless dedicated GameTest servers (no Xvfb). Each exits non-zero when any
       # required GameTest fails, which fails this step.
-      - name: Run server GameTests on both loaders
-        run: ./gradlew :1.21.1-neoforge:runGameTestServer :1.20.1-forge:runGameTestServer --no-daemon --max-workers=1
+      - name: Run server GameTests on every version
+        run: ./gradlew :1.21.1-neoforge:runGameTestServer :1.20.1-forge:runGameTestServer :26.3-neoforge:runGameTestServer --no-daemon --max-workers=1
 
       - name: Upload GameTest server logs
         if: always()

@@ -33,6 +33,9 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.LevelEvent;
 /*?}*/
+/*? if >=26 {*/
+/*import com.minecolonies.api.client.render.modeltype.CitizenRenderState;
+*//*?}*/
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -145,14 +148,23 @@ public class McTalkingClient {
     /*? if forge {*/
     /*public static void onRenderCitizen(RenderLivingEvent.Post<?, ?> event) {
     *//*?}*/
-    /*? if neoforge {*/
+    /*? if neoforge && <26 {*/
     public void onRenderCitizen(RenderLivingEvent.Post<?, ?> event) {
     /*?}*/
+    /*? if >=26 {*/
+    /*public void onRenderCitizen(RenderLivingEvent.Post<?, ?, ?> event) {
+        if (event.getRenderState() instanceof CitizenRenderState state && state.getCitizen() != null) {
+            ConversationPresentation.renderBubble(state.getCitizen(), event.getPoseStack(),
+                    event.getSubmitNodeCollector(), event.getPartialTick());
+        }
+    }
+    *//*?} else {*/
         if (event.getEntity() instanceof AbstractCivilianEntity citizen) {
             ConversationPresentation.renderBubble(citizen, event.getPoseStack(),
                     event.getMultiBufferSource(), event.getPartialTick());
         }
     }
+    /*?}*/
 
     @SubscribeEvent
     /*? if forge {*/

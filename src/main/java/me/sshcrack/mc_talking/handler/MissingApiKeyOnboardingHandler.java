@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.handler;
 
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import me.sshcrack.mc_talking.config.McTalkingConfig;
 import me.sshcrack.mc_talking.onboarding.MissingKeyOnboardingTracker;
 import com.mojang.brigadier.Command;
@@ -8,7 +9,6 @@ import me.sshcrack.mc_talking.client.ConfigScreenOpener;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -38,9 +38,9 @@ public final class MissingApiKeyOnboardingHandler {
             return;
         }
 
-        MinecraftServer server = player.getServer();
-        boolean isOperator = player.hasPermissions(Commands.LEVEL_GAMEMASTERS)
-                || (server != null && server.isSingleplayerOwner(player.getGameProfile()));
+        MinecraftServer server = player.level().getServer();
+        boolean isOperator = PlayerCompat.isGameMaster(player)
+                || (server != null && PlayerCompat.isSingleplayerOwner(server, player));
 
         if (!tracker.shouldNotify(player.getUUID(), isOperator)) {
             return;
@@ -48,7 +48,7 @@ public final class MissingApiKeyOnboardingHandler {
 
         MutableComponent link = Component.translatable("mc_talking.onboarding.get_key_link")
                 .withStyle(style -> style
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, API_KEY_URL))
+                        .withClickEvent(PlayerCompat.openUrl(API_KEY_URL))
                         .withUnderlined(true)
                         .withColor(ChatFormatting.AQUA));
 
@@ -60,7 +60,7 @@ public final class MissingApiKeyOnboardingHandler {
         if (server != null && !server.isDedicatedServer()) {
             MutableComponent openConfig = Component.translatable("mc_talking.onboarding.open_config_link")
                     .withStyle(style -> style
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + OPEN_CONFIG_CLIENT_COMMAND))
+                            .withClickEvent(PlayerCompat.runCommand("/" + OPEN_CONFIG_CLIENT_COMMAND))
                             .withUnderlined(true)
                             .withColor(ChatFormatting.YELLOW));
             message = message.append(Component.literal(" ")).append(openConfig);
@@ -81,7 +81,7 @@ public final class MissingApiKeyOnboardingHandler {
         dispatcher.register(Commands.literal(OPEN_CONFIG_CLIENT_COMMAND)
                 .requires(source -> source.getServer() != null && !source.getServer().isDedicatedServer()
                         && source.getPlayer() != null
-                        && source.getServer().isSingleplayerOwner(source.getPlayer().getGameProfile()))
+                        && PlayerCompat.isSingleplayerOwner(source.getServer(), source.getPlayer()))
                 .executes(ctx -> {
                     ConfigScreenOpener.open();
                     return Command.SINGLE_SUCCESS;

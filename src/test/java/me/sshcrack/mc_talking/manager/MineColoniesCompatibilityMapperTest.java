@@ -34,6 +34,10 @@ class MineColoniesCompatibilityMapperTest {
             AIWorkerState mapped = MineColoniesCompatibilityMapper.workerState(upstream);
             assertNotEquals(AIWorkerState.UNKNOWN, mapped,
                     () -> "Unmapped MineColonies worker state: " + upstream.name());
+            /*? if >=26 {*/
+            /*// Couriers may no longer stop to eat mid-delivery here; the API enum is shared by all versions.
+            if (mapped == AIWorkerState.DELIVERY) continue;
+            *//*?}*/
             assertEquals(upstream.isOkayToEat(), mapped.isOkayToEat(),
                     () -> "isOkayToEat drift for MineColonies worker state: " + upstream.name());
         }

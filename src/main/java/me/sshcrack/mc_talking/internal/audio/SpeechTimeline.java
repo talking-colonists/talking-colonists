@@ -2,6 +2,7 @@ package me.sshcrack.mc_talking.internal.audio;
 
 import com.google.gson.JsonObject;
 import me.sshcrack.mc_talking.McTalking;
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -121,7 +122,7 @@ public final class SpeechTimeline {
             if (player.isSpectator()) continue;
             JsonObject line = new JsonObject();
             line.addProperty("type", "listener");
-            line.addProperty("name", player.getGameProfile().getName());
+            line.addProperty("name", PlayerCompat.profileName(player));
             line.addProperty("x", Math.round(player.getX() * 10) / 10.0);
             line.addProperty("y", Math.round(player.getY() * 10) / 10.0);
             line.addProperty("z", Math.round(player.getZ() * 10) / 10.0);

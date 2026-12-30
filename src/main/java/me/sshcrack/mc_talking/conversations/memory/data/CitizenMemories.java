@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.conversations.memory.data;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
 import me.sshcrack.mc_talking.api.memory.AddonConfirmedOutcome;
 import me.sshcrack.mc_talking.api.memory.AddonMemoryWriteResult;
 import me.sshcrack.mc_talking.api.memory.CitizenMemoryEntryView;
@@ -15,7 +16,6 @@ import me.sshcrack.mc_talking.rumor.Rumor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -392,14 +392,14 @@ public class CitizenMemories {
         receivedRumors.clear();
         knownRumorIds.clear();
 
-        ListTag factsNbt = tag.getList(TAG_FACTS_KEY, Tag.TAG_STRING);
-        for (int i = 0; i < factsNbt.size(); i++) facts.add(factsNbt.getString(i));
-        ListTag eventsNbt = tag.getList(TAG_EVENTS_KEY, Tag.TAG_STRING);
-        for (int i = 0; i < eventsNbt.size(); i++) events.add(eventsNbt.getString(i));
+        ListTag factsNbt = NbtCompat.getStringList(tag, TAG_FACTS_KEY);
+        for (int i = 0; i < factsNbt.size(); i++) facts.add(NbtCompat.getString(factsNbt, i));
+        ListTag eventsNbt = NbtCompat.getStringList(tag, TAG_EVENTS_KEY);
+        for (int i = 0; i < eventsNbt.size(); i++) events.add(NbtCompat.getString(eventsNbt, i));
 
-        if (tag.contains(TAG_MEMORY_ENTRIES_KEY, Tag.TAG_LIST)) {
-            ListTag entriesNbt = tag.getList(TAG_MEMORY_ENTRIES_KEY, Tag.TAG_COMPOUND);
-            for (int i = 0; i < entriesNbt.size(); i++) entries.add(deserializeEntry(entriesNbt.getCompound(i)));
+        if (NbtCompat.containsList(tag, TAG_MEMORY_ENTRIES_KEY)) {
+            ListTag entriesNbt = NbtCompat.getCompoundList(tag, TAG_MEMORY_ENTRIES_KEY);
+            for (int i = 0; i < entriesNbt.size(); i++) entries.add(deserializeEntry(NbtCompat.getCompound(entriesNbt, i)));
         } else {
             for (String fact : facts) {
                 entries.add(new CitizenMemoryEntryView(
@@ -410,21 +410,21 @@ public class CitizenMemories {
                         MemoryEntryType.EVENT, event, MemoryProvenance.LEGACY_UNATTRIBUTED, null, null, null));
             }
         }
-        if (tag.contains(TAG_ADDON_OUTCOME_IDS_KEY, Tag.TAG_LIST)) {
-            ListTag addonIds = tag.getList(TAG_ADDON_OUTCOME_IDS_KEY, Tag.TAG_STRING);
-            for (int i = 0; i < addonIds.size(); i++) knownAddonOutcomeIds.add(addonIds.getString(i));
+        if (NbtCompat.containsList(tag, TAG_ADDON_OUTCOME_IDS_KEY)) {
+            ListTag addonIds = NbtCompat.getStringList(tag, TAG_ADDON_OUTCOME_IDS_KEY);
+            for (int i = 0; i < addonIds.size(); i++) knownAddonOutcomeIds.add(NbtCompat.getString(addonIds, i));
         } else {
             rebuildAddonIds();
         }
 
-        ListTag relationshipsNbt = tag.getList(TAG_RELATIONSHIPS_KEY, Tag.TAG_COMPOUND);
+        ListTag relationshipsNbt = NbtCompat.getCompoundList(tag, TAG_RELATIONSHIPS_KEY);
         for (int i = 0; i < relationshipsNbt.size(); i++) {
-            relationships.add(new CitizenRelationshipMemory(relationshipsNbt.getCompound(i)));
+            relationships.add(new CitizenRelationshipMemory(NbtCompat.getCompound(relationshipsNbt, i)));
         }
-        if (tag.contains(TAG_RELATIONSHIP_CHANGES_KEY, Tag.TAG_LIST)) {
-            ListTag changesNbt = tag.getList(TAG_RELATIONSHIP_CHANGES_KEY, Tag.TAG_COMPOUND);
+        if (NbtCompat.containsList(tag, TAG_RELATIONSHIP_CHANGES_KEY)) {
+            ListTag changesNbt = NbtCompat.getCompoundList(tag, TAG_RELATIONSHIP_CHANGES_KEY);
             for (int i = 0; i < changesNbt.size(); i++) {
-                relationshipChanges.add(deserializeRelationshipChange(changesNbt.getCompound(i)));
+                relationshipChanges.add(deserializeRelationshipChange(NbtCompat.getCompound(changesNbt, i)));
             }
         } else {
             for (CitizenRelationshipMemory relationship : relationships) {
@@ -440,22 +440,22 @@ public class CitizenMemories {
             }
         }
 
-        ListTag broadcastsNbt = tag.getList(TAG_BROADCASTS, Tag.TAG_COMPOUND);
+        ListTag broadcastsNbt = NbtCompat.getCompoundList(tag, TAG_BROADCASTS);
         for (int i = 0; i < broadcastsNbt.size(); i++) {
-            ColonyBroadcast broadcast = ColonyBroadcast.deserialize(broadcastsNbt.getCompound(i));
+            ColonyBroadcast broadcast = ColonyBroadcast.deserialize(NbtCompat.getCompound(broadcastsNbt, i));
             receivedBroadcasts.add(broadcast);
             knownBroadcastIds.add(broadcast.getId());
         }
-        ListTag rumorsNbt = tag.getList(TAG_RUMORS, Tag.TAG_COMPOUND);
+        ListTag rumorsNbt = NbtCompat.getCompoundList(tag, TAG_RUMORS);
         for (int i = 0; i < rumorsNbt.size(); i++) {
-            Rumor rumor = Rumor.deserialize(rumorsNbt.getCompound(i));
+            Rumor rumor = Rumor.deserialize(NbtCompat.getCompound(rumorsNbt, i));
             receivedRumors.add(rumor);
             knownRumorIds.add(rumor.getId());
         }
 
-        sessionToken = tag.contains(TAG_SESSION_TOKEN) ? tag.getString(TAG_SESSION_TOKEN) : "";
-        summarizedMemory = tag.contains(TAG_SUMMARIZED_MEMORY) ? tag.getString(TAG_SUMMARIZED_MEMORY) : "";
-        visitorSinceDay = tag.contains(TAG_VISITOR_SINCE_DAY) ? tag.getInt(TAG_VISITOR_SINCE_DAY) : -1;
+        sessionToken = tag.contains(TAG_SESSION_TOKEN) ? NbtCompat.getString(tag, TAG_SESSION_TOKEN) : "";
+        summarizedMemory = tag.contains(TAG_SUMMARIZED_MEMORY) ? NbtCompat.getString(tag, TAG_SUMMARIZED_MEMORY) : "";
+        visitorSinceDay = tag.contains(TAG_VISITOR_SINCE_DAY) ? NbtCompat.getInt(tag, TAG_VISITOR_SINCE_DAY) : -1;
         deserializeComplaints(tag);
     }
 
@@ -472,8 +472,8 @@ public class CitizenMemories {
 
     private static CitizenMemoryEntryView deserializeEntry(CompoundTag tag) {
         return new CitizenMemoryEntryView(
-                MemoryEntryType.valueOf(tag.getString("type")),
-                tag.getString("content"),
+                MemoryEntryType.valueOf(NbtCompat.getString(tag, "type")),
+                NbtCompat.getString(tag, "content"),
                 readProvenance(tag),
                 readUuid(tag, "participant"),
                 readOptional(tag, "source"),
@@ -495,9 +495,9 @@ public class CitizenMemories {
 
     private static CitizenRelationshipChangeView deserializeRelationshipChange(CompoundTag tag) {
         return new CitizenRelationshipChangeView(
-                UUID.fromString(tag.getString("target")),
-                CitizenRelationshipDimension.valueOf(tag.getString("dimension")),
-                tag.getFloat("delta"),
+                UUID.fromString(NbtCompat.getString(tag, "target")),
+                CitizenRelationshipDimension.valueOf(NbtCompat.getString(tag, "dimension")),
+                NbtCompat.getFloat(tag, "delta"),
                 readProvenance(tag),
                 readUuid(tag, "participant"),
                 readOptional(tag, "source"),
@@ -506,7 +506,7 @@ public class CitizenMemories {
     }
 
     private static MemoryProvenance readProvenance(CompoundTag tag) {
-        String value = tag.getString("provenance");
+        String value = NbtCompat.getString(tag, "provenance");
         if (value.isBlank()) return MemoryProvenance.LEGACY_UNATTRIBUTED;
         try {
             return MemoryProvenance.valueOf(value);
@@ -521,13 +521,13 @@ public class CitizenMemories {
 
     @Nullable
     private static String readOptional(CompoundTag tag, String key) {
-        String value = tag.getString(key);
+        String value = NbtCompat.getString(tag, key);
         return value.isBlank() ? null : value;
     }
 
     @Nullable
     private static UUID readUuid(CompoundTag tag, String key) {
-        String value = tag.getString(key);
+        String value = NbtCompat.getString(tag, key);
         if (value.isBlank()) return null;
         try {
             return UUID.fromString(value);
@@ -595,25 +595,25 @@ public class CitizenMemories {
 
     private void deserializeComplaints(CompoundTag tag) {
         List<ComplaintHistory.Entry> entries = new ArrayList<>();
-        ListTag entriesTag = tag.getList(TAG_COMPLAINTS, Tag.TAG_COMPOUND);
+        ListTag entriesTag = NbtCompat.getCompoundList(tag, TAG_COMPLAINTS);
         for (int i = 0; i < entriesTag.size(); i++) {
-            CompoundTag entryTag = entriesTag.getCompound(i);
-            ComplaintTopic topic = ComplaintTopic.byId(entryTag.getString("topic"));
+            CompoundTag entryTag = NbtCompat.getCompound(entriesTag, i);
+            ComplaintTopic topic = ComplaintTopic.byId(NbtCompat.getString(entryTag, "topic"));
             UUID player = readUuid(entryTag, "player");
             if (topic == null || player == null) continue;
-            entries.add(new ComplaintHistory.Entry(topic, player, entryTag.getInt("raised"),
-                    entryTag.getInt("answered"), entryTag.getBoolean("answered_last"), entryTag.getInt("first_day"),
-                    entryTag.getInt("last_day")));
+            entries.add(new ComplaintHistory.Entry(topic, player, NbtCompat.getInt(entryTag, "raised"),
+                    NbtCompat.getInt(entryTag, "answered"), NbtCompat.getBoolean(entryTag, "answered_last"), NbtCompat.getInt(entryTag, "first_day"),
+                    NbtCompat.getInt(entryTag, "last_day")));
         }
         List<ComplaintHistory.Residue> residues = new ArrayList<>();
-        ListTag residuesTag = tag.getList(TAG_COMPLAINT_RESIDUES, Tag.TAG_COMPOUND);
+        ListTag residuesTag = NbtCompat.getCompoundList(tag, TAG_COMPLAINT_RESIDUES);
         for (int i = 0; i < residuesTag.size(); i++) {
-            CompoundTag residueTag = residuesTag.getCompound(i);
-            ComplaintTopic topic = ComplaintTopic.byId(residueTag.getString("topic"));
+            CompoundTag residueTag = NbtCompat.getCompound(residuesTag, i);
+            ComplaintTopic topic = ComplaintTopic.byId(NbtCompat.getString(residueTag, "topic"));
             UUID player = readUuid(residueTag, "player");
             if (topic == null || player == null) continue;
-            residues.add(new ComplaintHistory.Residue(topic, player, residueTag.getInt("raised"),
-                    residueTag.getInt("fixed_day")));
+            residues.add(new ComplaintHistory.Residue(topic, player, NbtCompat.getInt(residueTag, "raised"),
+                    NbtCompat.getInt(residueTag, "fixed_day")));
         }
         complaints.load(entries, residues);
     }

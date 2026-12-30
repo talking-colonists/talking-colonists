@@ -42,6 +42,7 @@ headless GameTest server (no client, no Xvfb, no Gemini key):
 ```sh
 ./gradlew :1.21.1-neoforge:runGameTestServer
 ./gradlew :1.20.1-forge:runGameTestServer
+./gradlew :26.3-neoforge:runGameTestServer
 ```
 
 Each task starts a fresh flat test world in `versions/<version>/run/gametest/`, runs every
@@ -56,6 +57,8 @@ package `main` and `addonApi`; `verifyReleaseJarExcludesGameTests` (run after ev
 `jar` and by `check`) fails if a `me/sshcrack/mc_talking/gametest/` class or the test
 template ever lands in the release jar. Stonecutter preprocesses the
 source set like `main`, so `/*? if neoforge {*/` conditionals work there.
+Minecraft 26 has no `@GameTest` annotation any more: there, `GameTest` and `GameTestRegistrar` in the
+same package stand in for it, so new tests need no version-specific code.
 
 - `ColonyTestHarness` creates a real colony owned by a loader fake player inside the
   test structure, spawns AI-disabled citizens, places hut blocks through MineColonies'
@@ -134,7 +137,7 @@ test uses the config key. No Forge config copy is required. Never commit any key
 
 ```sh
 MC_TALKING_LIVE_KEY_FILE=/path/to/key CLIENT_SMOKE_TIMEOUT_SECONDS=480 \
-  bash scripts/test-client-smoke.sh 1.21.1-neoforge   # or 1.20.1-forge
+  bash scripts/test-client-smoke.sh 1.21.1-neoforge   # or 1.20.1-forge, 26.3-neoforge
 ```
 
 When `MC_TALKING_LIVE_KEY_FILE` is set, the auto-quit client runs
@@ -160,9 +163,9 @@ the smoke test behaves as before.
 
 ## CI
 
-Mod CI runs both loader suites, then launches both clients under Xvfb/software
-graphics as **parallel matrix jobs** (`client-smoke (1.21.1-neoforge)` and
-`client-smoke (1.20.1-forge)`), uploading per-version test reports and launch logs even
+Mod CI runs every version's suite, then launches every client under Xvfb/software
+graphics as **parallel matrix jobs** (`client-smoke (1.21.1-neoforge)`,
+`client-smoke (1.20.1-forge)` and `client-smoke (26.3-neoforge)`), uploading per-version test reports and launch logs even
 on failure. A separate, fast `smoke-marker-check` job checks the committed
 `.client-smoke-verified` marker against the mixin-relevant file set (mixin classes,
 mixin configs, access transformers/wideners, build logic/loader scripts, Stonecutter

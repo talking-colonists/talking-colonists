@@ -18,6 +18,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import me.sshcrack.mc_talking.McTalking;
 *//*?}*/
+/*? if >=26 {*/
+/*import me.sshcrack.mc_talking.McTalking;
+import net.minecraft.resources.ResourceLocation;
+*//*?}*/
 /*? if neoforge {*/
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 /*?}*/
@@ -40,11 +44,20 @@ public final class TalkKeybinds {
     private TalkKeybinds() {
     }
 
+    /*? if >=26 {*/
+    /*private static final KeyMapping.Category CATEGORY =
+            KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath(McTalking.MODID, "general"));
+    *//*?} else {*/
     private static final String CATEGORY = "key.categories.mc_talking";
+    /*?}*/
 
     public static final KeyMapping TALK_TO_CITIZEN = new KeyMapping(
             "key.mc_talking.talk_to_citizen",
+            /*? if >=26 {*/
+            /*InputConstants.Type.KEYBOARD,
+            *//*?} else {*/
             InputConstants.Type.KEYSYM,
+            /*?}*/
             InputConstants.UNKNOWN.getValue(),
             CATEGORY
     );

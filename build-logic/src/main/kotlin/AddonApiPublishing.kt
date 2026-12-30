@@ -166,8 +166,10 @@ fun Project.configureAddonApi() {
     val japicmpTool = configurations.create("japicmpTool")
     dependencies.add(japicmpTool.name, "com.github.siom79.japicmp:japicmp:0.26.2")
     val apiBaseline = configurations.create("apiCompatibilityBaseline") { isTransitive = false }
+    // src/api is the same for every version, so a version that was never published compares with another one.
+    val baselineMinecraft = sc.properties.rawOrNull("deps", "api_baseline_minecraft")?.toString() ?: prop("deps.minecraft")
     dependencies.addProvider(apiBaseline.name, providers.gradleProperty("api_baseline_version").map {
-        "me.sshcrack:${prop("mod.id")}-api:$it-${prop("deps.minecraft")}-$apiLoader"
+        "me.sshcrack:${prop("mod.id")}-api:$it-$baselineMinecraft-$apiLoader"
     })
     val checkApiCompatibility = tasks.register<JavaExec>("checkApiCompatibility") {
         group = "verification"

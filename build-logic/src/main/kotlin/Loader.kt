@@ -10,7 +10,7 @@ import org.gradle.api.NamedDomainObjectContainer
 import java.util.*
 
 private val JSON = Json { prettyPrint = true; encodeDefaults = true }
-private val TOML = Toml { }
+private val TOML = Toml { explicitNulls = false }
 
 sealed class Loader(val id: String) {
 	abstract val jarTask: String
@@ -102,6 +102,9 @@ sealed class Loader(val id: String) {
 			addDeps(ctx.extension.dependencies.optional, "optional")
 			addDeps(ctx.extension.dependencies.incompatible, "incompatible")
 
+			// NeoForge 26 shows a warning screen at startup for mods that still use logoFile.
+			val icon = "assets/icon.png"
+			val isMinecraft26 = ctx.project.sc.current.parsed >= "26"
 			val manifest = ForgeManifest(
 				license = ctx.licenseName, issueTrackerURL = ctx.issuesUrl, mods = listOf(
 					ForgeMod(
@@ -110,7 +113,8 @@ sealed class Loader(val id: String) {
 						version = ctx.baseVersion,
 						displayURL = ctx.homepageUrl,
 						modUrl = ctx.homepageUrl,
-						logoFile = "assets/icon.png",
+						logoFile = icon.takeIf { !isMinecraft26 },
+						iconFile = icon.takeIf { isMinecraft26 },
 						authors = ctx.authors.joinToString(", "),
 						credits = "${ctx.authors.joinToString(", ")} Contributors: ${ctx.contributors.joinToString(", ")}",
 						description = ctx.description

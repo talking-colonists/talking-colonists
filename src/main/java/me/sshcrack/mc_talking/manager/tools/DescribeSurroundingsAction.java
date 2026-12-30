@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import me.sshcrack.mc_talking.util.MiscUtil;
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
@@ -44,7 +45,7 @@ public class DescribeSurroundingsAction extends GeneralFunctionAction {
         BlockPos pos = citizen.blockPosition();
 
         // ── Time & weather ──────────────────────────────────────────────────
-        long dayTime = level.getDayTime() % 24000L;
+        long dayTime = PlayerCompat.dayTime(level) % 24000L;
         result.addProperty("time_of_day", MiscUtil.describeTime(dayTime));
         result.addProperty("is_raining", level.isRaining());
         result.addProperty("is_thundering", level.isThundering());

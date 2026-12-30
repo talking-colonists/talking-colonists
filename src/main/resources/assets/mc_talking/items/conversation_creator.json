@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mc_talking:item/conversation_creator"
+  }
+}

@@ -1,12 +1,12 @@
 package me.sshcrack.mc_talking.mixin;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
 import com.minecolonies.core.colony.Colony;
 import me.sshcrack.mc_talking.duck.ColonyEventDataProvider;
 import me.sshcrack.mc_talking.util.ColonyEventBuffer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -109,12 +109,12 @@ public class ColonyDataMixin implements ColonyEventDataProvider {
     private void mc_talking$readNBT(CompoundTag compound) {
         if (!compound.contains(TAG_DATA_ROOT_KEY)) return;
 
-        CompoundTag eventTag = compound.getCompound(TAG_DATA_ROOT_KEY);
+        CompoundTag eventTag = NbtCompat.getCompound(compound, TAG_DATA_ROOT_KEY);
 
         mc_talking$events.clear();
-        ListTag eventsList = eventTag.getList(TAG_EVENTS_LIST, Tag.TAG_COMPOUND);
+        ListTag eventsList = NbtCompat.getCompoundList(eventTag, TAG_EVENTS_LIST);
         for (int i = eventsList.size() - 1; i >= 0; i--) {
-            var event = ColonyEventBuffer.ColonyEvent.deserialize(eventsList.getCompound(i));
+            var event = ColonyEventBuffer.ColonyEvent.deserialize(NbtCompat.getCompound(eventsList, i));
             if (event != null) {
                 mc_talking$events.addFirst(event);
             }
@@ -122,10 +122,10 @@ public class ColonyDataMixin implements ColonyEventDataProvider {
         ColonyEventBuffer.trimEvents(mc_talking$events);
 
         if (eventTag.contains(TAG_RAID_END)) {
-            mc_talking$lastRaidEndTime = eventTag.getLong(TAG_RAID_END);
+            mc_talking$lastRaidEndTime = NbtCompat.getLong(eventTag, TAG_RAID_END);
         }
         if (eventTag.contains(TAG_RAID_LOST)) {
-            mc_talking$lastRaidLostCitizens = eventTag.getInt(TAG_RAID_LOST);
+            mc_talking$lastRaidLostCitizens = NbtCompat.getInt(eventTag, TAG_RAID_LOST);
         }
     }
 }

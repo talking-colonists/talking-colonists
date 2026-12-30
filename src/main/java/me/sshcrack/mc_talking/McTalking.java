@@ -29,6 +29,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+/*?}*/
+/*? if neoforge && <26 {*/
 import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 /*?}*/
 import org.slf4j.Logger;
@@ -91,11 +93,16 @@ public class McTalking {
     /*? if neoforge {*/
     public void registerPayloadHandlers(final RegisterPayloadHandlersEvent event) {
         final var registrar = event.registrar("2");
+        /*? if >=26 {*/
+        /*registrar.playToClient(AiStatusPayload.TYPE, AiStatusPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> McTalkingClient.updateConversation(payload.citizen(), payload.status(), payload.partner())));
+        *//*?} else {*/
         registrar.playToClient(AiStatusPayload.TYPE, AiStatusPayload.STREAM_CODEC, new DirectionalPayloadHandler<>(
                 (payload, ctx) -> ctx.enqueueWork(() -> McTalkingClient.updateConversation(payload.citizen(), payload.status(), payload.partner())),
                 (a, b) -> {
                 }
         ));
+        /*?}*/
         registrar.playToServer(TalkToCitizenPayload.TYPE, TalkToCitizenPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer sender) {

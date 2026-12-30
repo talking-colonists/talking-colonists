@@ -30,6 +30,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** Automated in-world regression fixture. Called only by the disposable auto-quit run. */
 public final class DevRuntimeVerification {
@@ -49,12 +50,16 @@ public final class DevRuntimeVerification {
                     McTalkingConfig.INSTANCE.instance().geminiApiKey = "";
                     McTalkingConfig.INSTANCE.instance().enableConversationSummaryAndMemorize = false;
                     ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-                    var world = player.serverLevel();
+                    var world = (net.minecraft.server.level.ServerLevel) player.level();
                     var pos = player.blockPosition().offset(4, 0, 4);
                     var colony = IColonyManager.getInstance().createColony(world, pos, player, "Verification colony", "");
                     if (colony == null) throw new IllegalStateException("Cannot create fixture colony");
                     var data = colony.getCitizenManager().createAndRegisterCivilianData();
+                    /*? if >=26 {*/
+                    /*var entity = (EntityCitizen) ModEntities.CITIZEN.create(world, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    *//*?} else {*/
                     var entity = (EntityCitizen) ModEntities.CITIZEN.create(world);
+                    /*?}*/
                     if (entity == null) throw new IllegalStateException("Cannot create fixture citizen");
                     entity.setUUID(data.getUUID());
                     entity.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
@@ -70,7 +75,7 @@ public final class DevRuntimeVerification {
                 DevConversationVisualVerification.prepare(server, citizen);
 
                 ambient = server.submit(() -> {
-                    var client = new ProbeClient(citizen, provider.uri());
+                    var client = probe(() -> new ProbeClient(citizen, provider.uri()));
                     var reservation = Objects.requireNonNull(
                             ConversationManager.reserveAmbientForeground(citizen, ConversationKind.URGENT_CONTACT),
                             "ambient reservation");
@@ -97,7 +102,7 @@ public final class DevRuntimeVerification {
 
                 provider.enableMicrophoneMode();
                 playerClient = server.submit(() -> {
-                    var client = new ProbeClient(citizen, provider.uri());
+                    var client = probe(() -> new ProbeClient(citizen, provider.uri()));
                     var reservation = Objects.requireNonNull(
                             ConversationManager.reserveAmbientForeground(citizen, ConversationKind.URGENT_CONTACT),
                             "microphone reproduction reservation");
@@ -173,6 +178,20 @@ public final class DevRuntimeVerification {
 
     private static void require(boolean condition, String step) {
         if (!condition) throw new IllegalStateException("Verification failed: " + step);
+    }
+
+    /**
+     * Gemini Live Library 2.6 rejects a blank key when a client is created. The probe talks to the local
+     * provider, so a placeholder is set only while it is constructed: the config stays blank otherwise.
+     */
+    private static ProbeClient probe(Supplier<ProbeClient> constructor) {
+        var config = McTalkingConfig.INSTANCE.instance();
+        config.geminiApiKey = "local-verification";
+        try {
+            return constructor.get();
+        } finally {
+            config.geminiApiKey = "";
+        }
     }
 
     private static final class ProbeClient extends CitizenWsClient {

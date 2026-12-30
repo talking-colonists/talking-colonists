@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.mixin;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
 import com.minecolonies.api.entity.citizen.VisibleCitizenStatus;
 import com.minecolonies.core.colony.CitizenData;
 import me.sshcrack.mc_talking.ConversationManager;
@@ -17,7 +18,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -160,19 +160,19 @@ public class CitizenDataMixin implements CitizenDataMemoryExtended, CitizenDataP
     private void mc_talking$deserializeNBT(CompoundTag nbtTagCompound) {
         if (nbtTagCompound.contains(TAG_MEMORY_KEY)) {
             mc_talking$memory = new CitizenMemories();
-            mc_talking$memory.deserializeNbt(nbtTagCompound.getCompound(TAG_MEMORY_KEY));
+            mc_talking$memory.deserializeNbt(NbtCompat.getCompound(nbtTagCompound, TAG_MEMORY_KEY));
         }
         if (nbtTagCompound.contains(TAG_RECENT_ACTIONS_KEY)) {
             mc_talking$recentActions.clear();
-            ListTag actionsTag = nbtTagCompound.getList(TAG_RECENT_ACTIONS_KEY, Tag.TAG_STRING);
+            ListTag actionsTag = NbtCompat.getStringList(nbtTagCompound, TAG_RECENT_ACTIONS_KEY);
             int count = Math.min(actionsTag.size(), MAX_RECENT_ACTIONS);
             for (int i = 0; i < count; i++) {
-                mc_talking$recentActions.addLast(actionsTag.getString(i));
+                mc_talking$recentActions.addLast(NbtCompat.getString(actionsTag, i));
             }
         }
 
         if (nbtTagCompound.contains(TAG_PERSONALITY_KEY)) {
-            String raw = nbtTagCompound.getString(TAG_PERSONALITY_KEY);
+            String raw = NbtCompat.getString(nbtTagCompound, TAG_PERSONALITY_KEY);
             if (raw.startsWith("custom:")) {
                 mc_talking$customPersonality = raw.substring(7);
                 mc_talking$personality = null;

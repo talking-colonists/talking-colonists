@@ -16,6 +16,10 @@ stonecutter {
 
 val geminiLiveLibVersion = prop("deps.gemini_live_lib_version")
 val geminiLiveLibVersionRange = compatibleMajorVersionRange(geminiLiveLibVersion)
+// Simple Voice Chat and YACL put the Minecraft version last in their version numbers since Minecraft 26.
+val isMinecraft26 = stonecutter.current.parsed >= "26"
+val voicechatVersion = if (isMinecraft26) prop("deps.voice_chat_version") else "${prop("deps.minecraft")}-${prop("deps.voice_chat")}"
+val yaclVersion = if (isMinecraft26) prop("deps.yacl_mod_version") else prop("deps.yacl_version")
 
 platform {
     loader = "neoforge"
@@ -36,11 +40,11 @@ platform {
         }
         required("voicechat") {
             curseforge = "simple-voice-chat"
-            forgeLikeVersionRange = "[${voicechat_version},)"
+            forgeLikeVersionRange = "[$voicechatVersion,)"
         }
         required("yet_another_config_lib_v3") {
             curseforge = "yacl"
-            forgeLikeVersionRange = "[${prop("deps.yacl_version")},)"
+            forgeLikeVersionRange = "[$yaclVersion,)"
         }
     }
 }
@@ -128,8 +132,6 @@ neoForge {
     sourceSets["main"].resources.srcDir("${rootDir}/versions/datagen/${sc.current.version.split("-")[0]}/src/main/generated")
 }
 
-var voicechat_version = "${property("deps.minecraft")}-${property("deps.voice_chat")}"
-
 repositories {
     mavenCentral()
     strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
@@ -175,6 +177,20 @@ repositories {
         filter {
             includeGroup("me.sshcrack")
         }
+    }
+
+    // MineColonies and its libraries have no official Minecraft 26 build. The ZP5 port publishes its
+    // jars as GitHub release assets, without Maven metadata.
+    if (isMinecraft26) exclusiveContent {
+        forRepository {
+            ivy {
+                name = "ZP5 MineColonies port"
+                url = uri("https://github.com/zoom-packers/zp5-mods/releases/download/")
+                patternLayout { artifact("colonies-[revision]/[artifact]-[revision].[ext]") }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup("com.ldtteam") }
     }
 
     maven("https://maven.isxander.dev/releases") {
@@ -224,15 +240,17 @@ dependencies {
     jarJar(libs.moulberry.mixinconstraints)
 
     implementation("de.maxhenkel.voicechat:voicechat-api:${prop("deps.voicechat_api_version")}")
-    runtimeOnly("maven.modrinth:simple-voice-chat:neoforge-${voicechat_version}")
+    runtimeOnly("maven.modrinth:simple-voice-chat:neoforge-$voicechatVersion")
     implementation("me.sshcrack:gemini_live_lib:$geminiLiveLibVersion-${prop("deps.minecraft")}-neoforge")
 
     implementation("com.ldtteam:minecolonies:${prop("deps.minecolonies_version")}")
     runtimeOnly("com.ldtteam:domum-ornamentum:${prop("deps.domum_version")}")
-    runtimeOnly("com.ldtteam:structurize:${prop("deps.structurize_version")}")
+    // MineColonies 26 exposes Structurize classes in the API used here, so they are needed to compile.
+    (if (isMinecraft26) "implementation" else "runtimeOnly")("com.ldtteam:structurize:${prop("deps.structurize_version")}")
     implementation("com.ldtteam:blockui:${prop("deps.blockui_version")}")
+    if (isMinecraft26) runtimeOnly("com.ldtteam:multipiston:${prop("deps.multipiston_version")}")
 
-    implementation("dev.isxander:yet-another-config-lib:${prop("deps.yacl_version")}+1.21.1-neoforge")
+    implementation("dev.isxander:yet-another-config-lib:$yaclVersion+${prop("deps.minecraft")}-neoforge")
 }
 
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {

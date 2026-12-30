@@ -1,5 +1,7 @@
 package me.sshcrack.mc_talking.item;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.core.entity.visitor.VisitorCitizen;
 import me.sshcrack.mc_talking.api.conversation.ConversationKind;
@@ -16,6 +18,12 @@ import net.minecraft.core.component.DataComponents;
 /*?}*/
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+/*? if >=26 {*/
+/*import net.minecraft.world.InteractionResult;
+*//*?} else {*/
+import net.minecraft.world.InteractionResultHolder;
+/*?}*/
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,8 +32,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 /*? if neoforge {*/
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.CustomModelData;
 /*?}*/
+/*? if >=26 {*/
+/*import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.component.TooltipDisplay;
+*//*?}*/
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,6 +47,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import me.sshcrack.mc_talking.config.McTalkingConfig;
 
@@ -42,15 +55,14 @@ public class CitizenTalkingDevice extends Item {
     private static final double MODEL_UPDATE_CHANCE = 0.25D;
     /*? if forge {*/
     /*private static final String TAG_TALKING_PLAYER = "talkingPlayer";
-    private static final String TAG_MODEL_DATA = "CustomModelData";
     *//*?}*/
 
-    public CitizenTalkingDevice() {
+    public CitizenTalkingDevice(Item.Properties properties) {
         /*? if forge {*/
-        /*super(new Item.Properties().stacksTo(1));
+        /*super(properties.stacksTo(1));
          *//*?}*/
         /*? if neoforge {*/
-        super(new Item.Properties().stacksTo(1).component(DataComponents.CUSTOM_DATA, CustomData.EMPTY));
+        super(properties.stacksTo(1).component(DataComponents.CUSTOM_DATA, CustomData.EMPTY));
         /*?}*/
     }
 
@@ -72,7 +84,11 @@ public class CitizenTalkingDevice extends Item {
         if (!comp.contains("talkingPlayer"))
             return null;
 
+        /*? if >=26 {*/
+        /*return comp.read("talkingPlayer", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        *//*?} else {*/
         return comp.getUUID("talkingPlayer");
+        /*?}*/
         /*?}*/
     }
 
@@ -86,8 +102,8 @@ public class CitizenTalkingDevice extends Item {
         return ConversationManager.isPlayerInConversation(uuid);
     }
 
-    private void appendTooltip(List<Component> tooltipComponents) {
-        tooltipComponents.add(Component.translatable("item.mc_talking.talking_device.tooltip")
+    private void appendTooltip(Consumer<Component> tooltip) {
+        tooltip.accept(Component.translatable("item.mc_talking.talking_device.tooltip")
                 .withStyle(ChatFormatting.GRAY));
     }
 
@@ -95,58 +111,67 @@ public class CitizenTalkingDevice extends Item {
 
 	/*@Override
 	public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> tooltipComponents, TooltipFlag pIsAdvanced) {
-	 appendTooltip(tooltipComponents);
+	 appendTooltip(tooltipComponents::add);
 	 super.appendHoverText(pStack, pLevel, tooltipComponents, pIsAdvanced);
 	}
 
     *//*?}*/
 
-    /*? if neoforge {*/
+    /*? if >=26 {*/
+    /*@Override
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display,
+                                @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag tooltipFlag) {
+        appendTooltip(tooltip);
+        super.appendHoverText(stack, context, display, tooltip, tooltipFlag);
+    }
+    *//*?} elif neoforge {*/
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltipComponents,
                                 @NotNull TooltipFlag tooltipFlag) {
-        appendTooltip(tooltipComponents);
+        appendTooltip(tooltipComponents::add);
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
     /*?}*/
 
+    /*? if >=26 {*/
+    /*@Override
+    public void inventoryTick(@NotNull ItemStack stack, @NotNull ServerLevel level, @NotNull Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        updateModel(stack);
+    }
+    *//*?} else {*/
     @Override
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slotId, boolean isSelected) {
         super.inventoryTick(stack, level, entity, slotId, isSelected);
+        updateModel(stack);
+    }
+    /*?}*/
 
-        if (java.util.concurrent.ThreadLocalRandom.current().nextDouble() <= MODEL_UPDATE_CHANCE) {
-            UUID uuid = getUuidFromItem(stack);
-            boolean isActive = uuid != null && ConversationManager.isPlayerInConversation(uuid);
-            /*? if forge {*/
-            /*var tag = stack.getOrCreateTag();
-            tag.putInt(TAG_MODEL_DATA, isActive ? 1 : 0);
-             *//*?}*/
-            /*? if neoforge {*/
-            var compD = stack.get(DataComponents.CUSTOM_DATA);
-            if (compD == null) {
-                stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(0));
-                return;
-            }
-
-            var comp = compD.copyTag();
-            if (!comp.contains("talkingPlayer")) {
-                stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(0));
-                return;
-            }
-
-            stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(isActive ? 1 : 0));
-            /*?}*/
-        }
+    private void updateModel(ItemStack stack) {
+        if (java.util.concurrent.ThreadLocalRandom.current().nextDouble() > MODEL_UPDATE_CHANCE) return;
+        UUID uuid = getUuidFromItem(stack);
+        TalkingDeviceModel.setActive(stack, uuid != null && ConversationManager.isPlayerInConversation(uuid));
     }
 
+    /*? if >=26 {*/
+    /*@Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        endConversationOnServer(level, player);
+        return InteractionResult.SUCCESS;
+    }
+    *//*?} else {*/
     @Override
-    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player,
-            net.minecraft.world.InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        endConversationOnServer(level, player);
+        return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
+    }
+    /*?}*/
+
+    private static void endConversationOnServer(Level level, Player player) {
         if (!level.isClientSide() && ConversationManager.isPlayerInConversation(player.getUUID())) {
             ConversationManager.endConversation(player.getUUID(), false);
-            player.displayClientMessage(Component.translatable("mc_talking.conversation_ended"), true);
+            PlayerCompat.showActionBar((ServerPlayer) player, Component.translatable("mc_talking.conversation_ended"));
         }
-        return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
     }
 
     @Override
@@ -174,7 +199,7 @@ public class CitizenTalkingDevice extends Item {
         LivingEntity current = ConversationManager.getActiveEntityForPlayer(playerId);
         if (current != null && current.getUUID().equals(citizen.getUUID())) {
             ConversationManager.endConversation(playerId, false);
-            player.displayClientMessage(Component.translatable("mc_talking.conversation_ended"), true);
+            PlayerCompat.showActionBar(serverPlayer, Component.translatable("mc_talking.conversation_ended"));
             return true;
         }
         // Check if API key is set
@@ -222,7 +247,6 @@ public class CitizenTalkingDevice extends Item {
         /*? if forge {*/
         /*CompoundTag tag = stack.getOrCreateTag();
         tag.putUUID(TAG_TALKING_PLAYER, playerId);
-        tag.putInt(TAG_MODEL_DATA, 1);
         *//*?}*/
         /*? if neoforge {*/
 
@@ -232,11 +256,10 @@ public class CitizenTalkingDevice extends Item {
         }
 
         var comp = compD.copyTag();
-        comp.putUUID("talkingPlayer", playerId);
-
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(1));
+        NbtCompat.putUuid(comp, "talkingPlayer", playerId);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(comp));
         /*?}*/
+        TalkingDeviceModel.setActive(stack, true);
 
         serverPlayer.sendSystemMessage(
                 Component.translatable("mc_talking.talking_device.started_conversation", citizen.getName())

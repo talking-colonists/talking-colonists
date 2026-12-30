@@ -129,6 +129,9 @@ public enum AIWorkerState {
     HARVEST_NETHERWART(true),
     CONCRETE_MIXER_PLACING(true),
     CONCRETE_MIXER_HARVESTING(true),
+    HERDER_TRAIN(true),
+    HERDER_READY_FOR_COMBAT(true),
+    HERDER_GATHER_MOUNTS(true),
     /** MineColonies exposed a work state this API generation does not know yet. */
     UNKNOWN(false);
 

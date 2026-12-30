@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.onboarding;
 
+import me.sshcrack.mc_talking.util.NbtCompat;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
@@ -22,12 +23,12 @@ import me.sshcrack.mc_talking.internal.api.GuideServiceBackend;
 import me.sshcrack.mc_talking.internal.api.IntroductionServiceBackend;
 import me.sshcrack.mc_talking.internal.session.AddressCooldowns;
 import me.sshcrack.mc_talking.registry.ModItems;
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -35,6 +36,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+/*? if >=26 {*/
+/*import net.minecraft.util.Prediction;
+import net.minecraft.world.item.component.SwingAnimation;
+*//*?}*/
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
@@ -204,9 +209,17 @@ public final class Introductions {
         citizen.getNavigation().stop();
         citizen.getLookControl().setLookAt(player, 30, 30);
         if (welcome) {
+            /*? if >=26 {*/
+            /*citizen.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            *//*?} else {*/
             citizen.swing(InteractionHand.MAIN_HAND);
+            /*?}*/
             ItemStack handbook = new ItemStack(ModItems.COLONY_HANDBOOK.get());
+            /*? if >=26 {*/
+            /*if (!player.getInventory().add(handbook)) player.drop(handbook, false, Prediction.SERVER_ONLY);
+            *//*?} else {*/
             if (!player.getInventory().add(handbook)) player.drop(handbook, false);
+            /*?}*/
         }
         markHeard(player, introduction.id());
         // Release the reservation first: it marks the citizen busy, and busy citizens cannot speak.
@@ -220,7 +233,7 @@ public final class Introductions {
             chat.append(" ").append(Component.translatable("mc_talking.introduction.handbook", guide.title()));
         }
         Component fallback = chat.withStyle(ChatFormatting.GRAY);
-        String directive = IntroductionTexts.directive(player.getGameProfile().getName(), welcome, introduction.lineHint(),
+        String directive = IntroductionTexts.directive(PlayerCompat.profileName(player), welcome, introduction.lineHint(),
                 guide != null && !welcome);
         LINES.add(new PendingLine(server, player, citizen, introduction, directive, fallback, ticks + LINE_WAIT_TICKS));
     }
@@ -303,7 +316,7 @@ public final class Introductions {
         try {
             CitizenMemoryService.confirmOutcome(data, new AddonConfirmedOutcome(McTalking.MODID,
                     CitizenMemories.PRIVATE_OUTCOME_PREFIX + introduction.id() + ":" + player.getUUID(),
-                    IntroductionTexts.memory(player.getGameProfile().getName(), introduction.id().equals(IntroductionServiceBackend.WELCOME_ID), introduction.topic()), player.getUUID(), List.of(), List.of()));
+                    IntroductionTexts.memory(PlayerCompat.profileName(player), introduction.id().equals(IntroductionServiceBackend.WELCOME_ID), introduction.topic()), player.getUUID(), List.of(), List.of()));
         } catch (RuntimeException e) {
             McTalking.LOGGER.warn("Could not store the introduction as {}'s memory", name(citizen), e);
         }
@@ -342,25 +355,25 @@ public final class Introductions {
     }
 
     static Set<String> heard(ServerPlayer player) {
-        ListTag list = persisted(player).getList(HEARD_KEY, Tag.TAG_STRING);
+        ListTag list = NbtCompat.getStringList(persisted(player), HEARD_KEY);
         Set<String> heard = new HashSet<>();
         for (int i = 0; i < list.size(); i++) {
-            heard.add(list.getString(i));
+            heard.add(NbtCompat.getString(list, i));
         }
         return heard;
     }
 
     private static void markHeard(ServerPlayer player, String id) {
         CompoundTag data = player.getPersistentData();
-        CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
-        ListTag list = persisted.getList(HEARD_KEY, Tag.TAG_STRING);
+        CompoundTag persisted = NbtCompat.getCompound(data, Player.PERSISTED_NBT_TAG);
+        ListTag list = NbtCompat.getStringList(persisted, HEARD_KEY);
         list.add(StringTag.valueOf(id));
         persisted.put(HEARD_KEY, list);
         data.put(Player.PERSISTED_NBT_TAG, persisted);
     }
 
     private static CompoundTag persisted(ServerPlayer player) {
-        return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        return NbtCompat.getCompound(player.getPersistentData(), Player.PERSISTED_NBT_TAG);
     }
 
     private static String name(AbstractEntityCitizen citizen) {

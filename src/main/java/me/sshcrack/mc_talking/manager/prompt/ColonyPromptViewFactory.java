@@ -10,6 +10,7 @@ import me.sshcrack.mc_talking.config.McTalkingConfig;
 import me.sshcrack.mc_talking.util.ColonyEventBuffer;
 import me.sshcrack.mc_talking.util.ColonyStatsHelper;
 import me.sshcrack.mc_talking.util.MiscUtil;
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -52,7 +53,7 @@ public final class ColonyPromptViewFactory {
         if (level == null) {
             return new EnvironmentInfo(null, false);
         }
-        long dayTime = level.getDayTime() % 24000L;
+        long dayTime = PlayerCompat.dayTime(level) % 24000L;
         String description = "It is " + MiscUtil.describeTime(dayTime) + " and " + describeWeather(level) + ".";
         boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
         return new EnvironmentInfo(description, peaceful);

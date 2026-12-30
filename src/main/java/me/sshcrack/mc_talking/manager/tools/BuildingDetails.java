@@ -72,9 +72,13 @@ final class BuildingDetails {
             JsonArray items = new JsonArray();
             for (ItemStorage storage : menu) {
                 var stack = storage.getItemStack();
+                /*? if >=26 {*/
+                /*int tier = FoodUtils.getFoodTier(stack);
+                *//*?} else {*/
                 FoodProperties food = stack.getItem().getFoodProperties(stack, null);
                 double foodValue = FoodUtils.getFoodValue(stack, food, 0);
                 int tier = FoodUtils.getFoodTier(foodValue);
+                /*?}*/
                 items.add(stack.getDisplayName().getString() + " (tier " + tier + ", x" + storage.getAmount() + ")");
             }
             result.add("menu_items", items);

@@ -22,6 +22,7 @@ stonecutter {
         fun match(version: String, vararg loaders: String) =
             loaders.forEach { version("$version-$it", version).buildscript = getBuildscript(it, version) }
 
+        match("26.3", "neoforge")
         match("1.21.1", "neoforge")
         match("1.20.1", "forge")
 
@@ -43,6 +44,8 @@ if (libraryDir.exists()) {
                 .using(project(":1.20.1-forge"))
             substitute(module("me.sshcrack:gemini_live_lib:${geminiLiveLibVersion}-1.21.1-neoforge"))
                 .using(project(":1.21.1-neoforge"))
+            substitute(module("me.sshcrack:gemini_live_lib:${geminiLiveLibVersion}-26.3-neoforge"))
+                .using(project(":26.3-neoforge"))
         }
     }
 } else {

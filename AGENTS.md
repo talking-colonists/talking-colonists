@@ -4,11 +4,15 @@ Minecraft mod that lets you talk to MineColonies citizens via Google Gemini AI v
 
 ## Multi-loader (Stonecutter)
 
-Uses **Stonecutter** for two versions: `1.21.1-neoforge` (VCS default) and `1.20.1-forge`.
+Uses **Stonecutter** for three versions: `1.21.1-neoforge` (VCS default), `1.20.1-forge` and `26.3-neoforge`.
+
+MineColonies has no official Minecraft 26 build, so `26.3-neoforge` compiles against the unofficial ZP5 port
+(`zoom-packers/zp5-mods` release assets, see `build.neoforge.gradle.kts`).
 
 - Active version is in `.sc_active_version` (managed by Stonecutter).
 - **Never commit changes to `.sc_active_version`** — the pre-commit hook blocks it. Use `--no-verify` only if intentional.
-- Conditional compilation with `/*? if neoforge {*/` / `/*? if forge {*/` comments.
+- Conditional compilation with `/*? if neoforge {*/` / `/*? if forge {*/` and `/*? if >=26 {*/` comments. `src/api` is shared by all versions and is not preprocessed.
+- Calls that only differ in name between Minecraft versions go through `util/PlayerCompat` and `util/NbtCompat`.
 - Version-specific access transformers: `src/main/resources/aw/<mc version>.cfg` (e.g. `1.21.1.cfg`), used by both Forge and NeoForge. The `.accesswidener` files next to them are only for a Fabric build, which is not set up.
 - Build scripts: `build.forge.gradle.kts` / `build.neoforge.gradle.kts`.
 - Custom Gradle plugin `mod-platform` defined in `build-logic/`.
@@ -33,7 +37,7 @@ instead of leaving such mismatches for a playtest to find.
 ./gradlew publishMods                       # publish to Modrinth/CurseForge
 ./gradlew publishModrinth                   # Modrinth only
 ./gradlew test                              # tests
-./gradlew :1.21.1-neoforge:runGameTestServer :1.20.1-forge:runGameTestServer  # headless server GameTests (src/gameTest, see docs/automated-verification.md)
+./gradlew :1.21.1-neoforge:runGameTestServer :1.20.1-forge:runGameTestServer :26.3-neoforge:runGameTestServer  # headless server GameTests (src/gameTest, see docs/automated-verification.md)
 ```
 
 CI uses `./gradlew buildAndCollect --no-daemon`. JDK 25 (Microsoft) in CI.
@@ -56,7 +60,7 @@ mixin correctness regardless of what runs locally.
 ### Fast local loop
 
 - While iterating on ordinary (non-mixin) code: `./gradlew :1.21.1-neoforge:test`.
-- Before pushing: run both loaders' suites, `./gradlew :1.21.1-neoforge:test :1.20.1-forge:test`.
+- Before pushing: run every version's suite, `./gradlew :1.21.1-neoforge:test :1.20.1-forge:test :26.3-neoforge:test`.
   CI's `buildAndCollect` also builds the javadoc, so add `:1.21.1-neoforge:javadoc` when you
   touched Javadoc comments.
 - Unit tests must not load Minecraft or MineColonies classes, not even through a lambda, a static
@@ -102,7 +106,7 @@ bash scripts/test-client-smoke.sh
 ```
 
 The smoke test:
-1. Discovers every Stonecutter version (`1.21.1-neoforge`, `1.20.1-forge`). Pass a version
+1. Discovers every Stonecutter version (`1.21.1-neoforge`, `1.20.1-forge`, `26.3-neoforge`). Pass a version
    as `$1` (e.g. `bash scripts/test-client-smoke.sh 1.21.1-neoforge`) to run only one —
    this is how CI's parallel matrix invokes it. A single-version run never writes the
    marker, since it has not verified every loader.
@@ -141,8 +145,8 @@ git add .client-smoke-verified
 
 The pre-commit hook compares the marker with the staged mixin-relevant content and
 blocks stale or missing verification, but only when mixin-relevant files are staged.
-CI runs the real launch for both loaders as parallel matrix jobs (`client-smoke
-(1.21.1-neoforge)` and `client-smoke (1.20.1-forge)`) and is the authoritative gate,
+CI runs the real launch for every version as parallel matrix jobs (`client-smoke
+(1.21.1-neoforge)`, `client-smoke (1.20.1-forge)` and `client-smoke (26.3-neoforge)`) and is the authoritative gate,
 independent of the marker; a separate fast `smoke-marker-check` job checks the marker
 against the committed tree over the same mixin-relevant set. This avoids the old
 commit-hash race where a marker could only describe the parent commit rather than the

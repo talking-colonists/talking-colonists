@@ -19,7 +19,11 @@ import me.sshcrack.mc_talking.conversations.memory.PlayerConversationMemoryGener
 import me.sshcrack.mc_talking.conversations.memory.data.CitizenMemories;
 import me.sshcrack.mc_talking.duck.CitizenDataMemoryExtended;
 import me.sshcrack.mc_talking.manager.GeminiWsClient;
+/*? if >=26 {*/
+/*import net.minecraft.client.multiplayer.chat.GuiMessage;
+*//*?} else {*/
 import net.minecraft.client.GuiMessage;
+/*?}*/
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.server.MinecraftServer;
@@ -195,7 +199,11 @@ final class DevLiveConversationVerification {
     /** Plain text of every line in the chat HUD, read without depending on field names. */
     private static List<String> clientChat() {
         List<String> lines = new ArrayList<>();
+        /*? if >=26 {*/
+        /*ChatComponent chat = Minecraft.getInstance().gui.hud.getChat();
+        *//*?} else {*/
         ChatComponent chat = Minecraft.getInstance().gui.getChat();
+        /*?}*/
         for (Field field : ChatComponent.class.getDeclaredFields()) {
             if (!List.class.isAssignableFrom(field.getType())) continue;
             try {

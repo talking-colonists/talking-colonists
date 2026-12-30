@@ -8,6 +8,12 @@ import me.sshcrack.mc_talking.item.ConversationCreatorDevice;
 import me.sshcrack.mc_talking.item.MumblingTriggerDevice;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
+/*? if >=26 {*/
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+*//*?}*/
+import java.util.function.Function;
 import java.util.function.Supplier;
 /*? if forge {*/
 /*import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -30,10 +36,23 @@ public class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, McTalking.MODID);
     /*?}*/
 
-    public static final Supplier<Item> TALKING_DEVICE = ITEMS.register("talking_device", CitizenTalkingDevice::new);
-    public static final Supplier<Item> CONVERSATION_CREATOR = ITEMS.register("conversation_creator", ConversationCreatorDevice::new);
-    public static final Supplier<Item> MUMBLING_TRIGGER_DEVICE = ITEMS.register("mumbling_trigger_device", MumblingTriggerDevice::new);
-    public static final Supplier<Item> COLONY_HANDBOOK = ITEMS.register("colony_handbook", ColonyHandbookItem::new);
+    public static final Supplier<Item> TALKING_DEVICE = register("talking_device", CitizenTalkingDevice::new);
+    public static final Supplier<Item> CONVERSATION_CREATOR = register("conversation_creator", ConversationCreatorDevice::new);
+    public static final Supplier<Item> MUMBLING_TRIGGER_DEVICE = register("mumbling_trigger_device", MumblingTriggerDevice::new);
+    public static final Supplier<Item> COLONY_HANDBOOK = register("colony_handbook", ColonyHandbookItem::new);
+
+    private static Supplier<Item> register(String name, Function<Item.Properties, Item> factory) {
+        return ITEMS.register(name, () -> factory.apply(properties(name)));
+    }
+
+    private static Item.Properties properties(String name) {
+        Item.Properties properties = new Item.Properties();
+        /*? if >=26 {*/
+        /*// Items must know their id before they are created.
+        properties.setId(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(McTalking.MODID, name)));
+        *//*?}*/
+        return properties;
+    }
 
     public static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);

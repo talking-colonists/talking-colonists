@@ -2,7 +2,11 @@ package me.sshcrack.mc_talking.manager.prompt;
 
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.permissions.Rank;
+/*? if >=26 {*/
+/*import com.ldtteam.structurize.api.util.Tuple;
+*//*?} else {*/
 import com.minecolonies.api.util.Tuple;
+/*?}*/
 import me.sshcrack.mc_talking.api.prompt.view.PlayerRelationView;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;

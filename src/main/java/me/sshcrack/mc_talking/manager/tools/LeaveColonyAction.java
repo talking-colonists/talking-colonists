@@ -8,6 +8,9 @@ import com.minecolonies.api.colony.buildings.ModBuildings;
 import com.minecolonies.api.colony.interactionhandling.ChatPriority;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.api.util.BlockPosUtil;
+/*? if >=26 {*/
+/*import com.minecolonies.api.util.ItemStackUtils;
+*//*?}*/
 import com.minecolonies.core.colony.buildings.modules.TavernBuildingModule;
 import com.minecolonies.core.colony.interactionhandling.RecruitmentInteraction;
 import net.minecraft.core.BlockPos;
@@ -121,7 +124,10 @@ public class LeaveColonyAction extends PlayerFunctionAction {
         recruitCost.save(itemTag);
         citizenTag.put(TAG_RECRUIT_COST, itemTag);
         *//*?}*/
-        /*? if neoforge {*/
+        /*? if >=26 {*/
+        /*citizenTag.put(TAG_RECRUIT_COST, ItemStackUtils.serializeOptional(recruitCost, level.registryAccess()));
+        *//*?}*/
+        /*? if neoforge && <26 {*/
         citizenTag.put(TAG_RECRUIT_COST, recruitCost.save(level.registryAccess()));
         /*?}*/
         citizenTag.putInt(TAG_RECRUIT_COST_QTY, recruitCost.getCount());
@@ -150,7 +156,7 @@ public class LeaveColonyAction extends PlayerFunctionAction {
                     // Add recruitment interaction
                     visitorData.triggerInteraction(new RecruitmentInteraction(
                             Component.translatable("com.minecolonies.coremod.gui.chat.recruitstory" +
-                                            (level.random.nextInt(5) + 1),
+                                            (level.getRandom().nextInt(5) + 1),
                                     visitorData.getName().split(" ")[0]),
                             ChatPriority.IMPORTANT));
                 });

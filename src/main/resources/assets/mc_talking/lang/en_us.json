@@ -30,6 +30,7 @@
   "mc_talking.configuration.citizen_contact_check_interval_ticks": "Citizen contact check interval (ticks)",
   "mc_talking.configuration.enable_talk_without_device": "Enable Talking Without Device",
   "key.categories.mc_talking": "Talking Colonists",
+  "key.category.mc_talking.general": "Talking Colonists",
   "key.mc_talking.talk_to_citizen": "Talk to Citizen",
   "mc_talking.colonist_ended_conversation": "The citizen ended the conversation.",
   "mc_talking.too_far": "Your conversation has been ended - You are too far away.",

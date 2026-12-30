@@ -1,5 +1,6 @@
 package me.sshcrack.mc_talking.handler;
 
+import me.sshcrack.mc_talking.util.PlayerCompat;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import me.sshcrack.mc_talking.ConversationManager;
 import me.sshcrack.mc_talking.McTalking;
@@ -71,10 +72,10 @@ public class RandomConversationHandler {
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             var nearbyBox = player.getBoundingBox().inflate(range);
-            var citizens = player.serverLevel().getEntitiesOfClass(AbstractEntityCitizen.class, nearbyBox);
+            var citizens = player.level().getEntitiesOfClass(AbstractEntityCitizen.class, nearbyBox);
 
             // At night citizens head for bed: no new chats that would go on while they sleep.
-            if (!player.serverLevel().isDay()) continue;
+            if (!PlayerCompat.isDay(player.level())) continue;
             for (AbstractEntityCitizen citizen : citizens) {
                 if (!ConversationManager.canCitizenSpeak(citizen, ConversationKind.RANDOM_CITIZEN))
                     continue;
